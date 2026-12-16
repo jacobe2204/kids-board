@@ -1,22 +1,6 @@
 {
- "facts": {
-  "2026-12-15": {
-   "text": "Up to two-thirds of the water in a wood frog's body turns to ice and its heart stops. In spring it thaws out and hops away!",
-   "title": "Wood frogs freeze solid in winter"
-  },
-  "2026-12-16": {
-   "text": "In fall, chickadees hide seeds in thousands of different places, and they remember where lots of them are all winter long.",
-   "title": "Chickadees remember thousands of hiding spots"
-  },
-  "2026-12-17": {
-   "text": "Those crunchy brown leaves can hang on until spring, when the new buds push them off.",
-   "title": "Some oak trees keep their dead leaves all winter"
-  },
-  "2026-12-18": {
-   "text": "Northern cardinals don't fly south for winter. Their bright red feathers are easy to spot against snow and bare branches.",
-   "title": "Cardinals stay red all winter long"
-  }
- },
+ "updated": "Wed Dec 16, 3:40 PM",
+ "updatedKey": "2026-12-16",
  "forecast": [
   {
    "cond": "partly_cloudy",
@@ -162,6 +146,24 @@
    "sides": []
   }
  },
+ "facts": {
+  "2026-12-15": {
+   "text": "Up to two-thirds of the water in a wood frog's body turns to ice and its heart stops. In spring it thaws out and hops away!",
+   "title": "Wood frogs freeze solid in winter"
+  },
+  "2026-12-16": {
+   "text": "In fall, chickadees hide seeds in thousands of different places, and they remember where lots of them are all winter long.",
+   "title": "Chickadees remember thousands of hiding spots"
+  },
+  "2026-12-17": {
+   "text": "Those crunchy brown leaves can hang on until spring, when the new buds push them off.",
+   "title": "Some oak trees keep their dead leaves all winter"
+  },
+  "2026-12-18": {
+   "text": "Northern cardinals don't fly south for winter. Their bright red feathers are easy to spot against snow and bare branches.",
+   "title": "Cardinals stay red all winter long"
+  }
+ },
  "space": {
   "2026-12-15": {
    "text": "On December 21, our half of Earth tips farthest from the Sun, so we get the least daylight of the whole year.",
@@ -179,7 +181,5 @@
    "text": "Jupiter is the biggest planet in our solar system. More than 1,000 Earths could fit inside it!",
    "title": "Jupiter could hold over 1,000 Earths"
   }
- },
- "updated": "Wed Dec 16, 5:35 AM",
- "updatedKey": "2026-12-16"
+ }
 }
