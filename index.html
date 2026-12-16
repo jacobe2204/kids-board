@@ -38,14 +38,15 @@ h2{font-size:clamp(18px,2.6vh,24px);font-weight:600;letter-spacing:.01em}
 <style>
 .grid{flex:1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:0 14px 12px}
 .facts{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-@media (max-width:760px){.grid,.facts{grid-template-columns:minmax(0,1fr)}}
+@media (orientation:portrait){.grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.mains{flex-direction:row!important;flex-wrap:wrap}.mains li{font-size:21px!important}.wicon{width:110px!important}.big{font-size:84px!important}.sky{gap:8px!important;padding:12px 18px!important}.top{padding-top:8px!important}.card{padding:12px 18px!important}}
+@media (max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}}
 .sky{background:var(--sky);color:#fff;border-radius:28px;padding:16px 20px;display:flex;flex-direction:column;gap:10px;transition:background .6s}
 .sky.sun{--sky:#1f8fff}.sky.part{--sky:#3a80d4}.sky.cloud{--sky:#5b7591}.sky.rain{--sky:#2f5585}.sky.snow{--sky:#6a8fc4}.sky.storm{--sky:#3b3d6e}
 .now{display:flex;align-items:center;gap:14px}
 .wicon{width:clamp(90px,18vh,150px);flex:none}
 .wicon svg{width:100%;height:auto;display:block}
 .lbl{font-size:clamp(16px,2.3vh,20px);font-weight:500;opacity:.92}
-.big{font-size:clamp(56px,11vh,110px);font-weight:600;line-height:.95}
+.big{font-size:clamp(56px,11vh,110px);font-weight:600;line-height:.95;display:flex;align-items:baseline;flex-wrap:wrap}
 .big small{font-size:.26em;font-weight:500;margin-left:6px;opacity:.9}
 #wline{font-size:clamp(17px,2.6vh,23px);font-weight:500}
 .wear{display:flex;flex-wrap:wrap;gap:10px}
