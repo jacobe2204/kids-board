@@ -1,0 +1,171 @@
+{
+ "facts": {
+  "2026-12-15": {
+   "text": "Up to two-thirds of the water in a wood frog's body turns to ice and its heart stops. In spring it thaws out and hops away!",
+   "title": "Wood frogs freeze solid in winter"
+  },
+  "2026-12-16": {
+   "text": "In fall, chickadees hide seeds in thousands of different places, and they remember where lots of them are all winter long.",
+   "title": "Chickadees remember thousands of hiding spots"
+  },
+  "2026-12-17": {
+   "text": "Those crunchy brown leaves can hang on until spring, when the new buds push them off.",
+   "title": "Some oak trees keep their dead leaves all winter"
+  }
+ },
+ "forecast": [
+  {
+   "cond": "clear",
+   "date": "2026-12-15",
+   "gust": 17,
+   "high": 53,
+   "low": 29,
+   "rain": 0,
+   "type": "snow"
+  },
+  {
+   "cond": "clear",
+   "date": "2026-12-16",
+   "gust": 33,
+   "high": 56,
+   "low": 36,
+   "rain": 15,
+   "type": "rain"
+  },
+  {
+   "cond": "clear",
+   "date": "2026-12-17",
+   "gust": 15,
+   "high": 52,
+   "low": 31,
+   "rain": 0,
+   "type": "snow"
+  },
+  {
+   "cond": "clear",
+   "date": "2026-12-18",
+   "gust": 11,
+   "high": 52,
+   "low": 29,
+   "rain": 5,
+   "type": "rain"
+  },
+  {
+   "cond": "clear",
+   "date": "2026-12-19",
+   "gust": 15,
+   "high": 60,
+   "low": 31,
+   "rain": 0,
+   "type": "rain"
+  },
+  {
+   "cond": "clear",
+   "date": "2026-12-20",
+   "gust": 22,
+   "high": 62,
+   "low": 37,
+   "rain": 0,
+   "type": "rain"
+  },
+  {
+   "cond": "cloudy",
+   "date": "2026-12-21",
+   "gust": 31,
+   "high": 65,
+   "low": 52,
+   "rain": 10,
+   "type": "rain"
+  },
+  {
+   "cond": "rain",
+   "date": "2026-12-22",
+   "gust": 24,
+   "high": 62,
+   "low": 39,
+   "rain": 55,
+   "type": "rain"
+  }
+ ],
+ "lunch": {
+  "2026-12-15": {
+   "main": [
+    "Corn Dog",
+    "Turkey & Cheese Sub",
+    "Crispy Chicken Salad"
+   ],
+   "sides": [
+    "Whole Apple",
+    "Mixzees Dried Fruit",
+    "Blueberries",
+    "Assorted Fruit",
+    "Sweet Corn",
+    "Green Salad",
+    "Fresh Baby Carrots"
+   ]
+  },
+  "2026-12-16": {
+   "main": [
+    "Mac & Cheese",
+    "Pizza Kit Bento",
+    "Crispy Chicken Salad"
+   ],
+   "sides": [
+    "Whole Apple",
+    "Blue Raspberry Raisins",
+    "Fruit Punch Italian Ice",
+    "Assorted Fruit",
+    "Green Beans",
+    "Green Salad",
+    "Snap Peas & Carrots"
+   ]
+  },
+  "2026-12-17": {
+   "main": [
+    "Chicken Nuggets",
+    "Turkey & Cheese Sub",
+    "Crispy Chicken Salad"
+   ],
+   "sides": [
+    "Baguette Roll",
+    "Whole Apple",
+    "Mixzees Dried Fruit",
+    "Strawberry Applesauce Cup",
+    "Assorted Fruit",
+    "Crinkle Cut Fries",
+    "Green Salad"
+   ]
+  },
+  "2026-12-18": {
+   "main": [
+    "Cici's Cheese Pizza",
+    "Cici's Pepperoni Pizza",
+    "Turkey & Cheese Sub",
+    "Crispy Chicken Salad"
+   ],
+   "sides": [
+    "Whole Apple",
+    "Assorted Fruit",
+    "Peas & Carrots",
+    "Green Salad",
+    "Assorted Fresh Vegetables"
+   ]
+  }
+ },
+ "space": {
+  "2026-12-15": {
+   "text": "On December 21, our half of Earth tips farthest from the Sun, so we get the least daylight of the whole year.",
+   "title": "The shortest day of the year is coming"
+  },
+  "2026-12-16": {
+   "text": "Most meteor showers come from comets, but the Geminids each December come from bits of an asteroid called Phaethon.",
+   "title": "December's shooting stars come from an asteroid"
+  },
+  "2026-12-17": {
+   "text": "The rings are made of billions of chunks of ice and rock, some as small as dust and some as big as a house.",
+   "title": "Saturn's rings are mostly ice"
+  }
+ },
+ "updated": "Tue Dec 15, 4:47 PM",
+ "updatedKey": "2026-12-15"
+}

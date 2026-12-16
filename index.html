@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kids' morning board</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kids board">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#14202e;--soft:#5b6878;--tile:#ffffff;--tink:#14202e;--sky:#1f8fff;--lunch:#ff6a3d;--leaf:#1d9a58;--space:#2a2378}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d121b;--ink:#eef2f7;--soft:#9aa7b8;--tile:#1a2433;--tink:#eef2f7;--lunch:#d9512a;--leaf:#167c47;--space:#1c1858}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d121b;--ink:#eef2f7;--soft:#9aa7b8;--tile:#1a2433;--tink:#eef2f7;--lunch:#d9512a;--leaf:#167c47;--space:#1c1858}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 Fredoka,"Avenir Next","Trebuchet MS",system-ui,sans-serif;overflow-x:hidden;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+h1,h2,p,ul{margin:0}
+h2{font-size:clamp(18px,2.6vh,24px);font-weight:600;letter-spacing:.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:14px 20px 10px}
+.top h1{font-size:clamp(28px,5vh,46px);font-weight:700;line-height:1.05}
+.top p{color:var(--soft);font-size:clamp(16px,2.4vh,22px);font-weight:500}
+#clock{font-size:clamp(30px,6vh,56px);font-weight:600;line-height:1;white-space:nowrap}
+</style>
+<header class="top">
+  <div><h1 id="hello">Good morning!</h1><p id="date"></p></div>
+  <div id="clock"></div>
+</header>
+
+<style>
+.grid{flex:1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:0 14px 12px}
+.facts{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.grid,.facts{grid-template-columns:minmax(0,1fr)}}
+.sky{background:var(--sky);color:#fff;border-radius:28px;padding:16px 20px;display:flex;flex-direction:column;gap:10px;transition:background .6s}
+.sky.sun{--sky:#1f8fff}.sky.part{--sky:#3a80d4}.sky.cloud{--sky:#5b7591}.sky.rain{--sky:#2f5585}.sky.snow{--sky:#6a8fc4}.sky.storm{--sky:#3b3d6e}
+.now{display:flex;align-items:center;gap:14px}
+.wicon{width:clamp(90px,18vh,150px);flex:none}
+.wicon svg{width:100%;height:auto;display:block}
+.lbl{font-size:clamp(16px,2.3vh,20px);font-weight:500;opacity:.92}
+.big{font-size:clamp(56px,11vh,110px);font-weight:600;line-height:.95}
+.big small{font-size:.26em;font-weight:500;margin-left:6px;opacity:.9}
+#wline{font-size:clamp(17px,2.6vh,23px);font-weight:500}
+.wear{display:flex;flex-wrap:wrap;gap:10px}
+.wear div{background:var(--tile);color:var(--tink);border-radius:18px;padding:6px 6px 8px;width:clamp(82px,11.5vh,110px);text-align:center;font-size:clamp(14px,2vh,17px);font-weight:500;line-height:1.15}
+.wear svg{width:70%;height:auto;display:block;margin:0 auto 4px}
+.tip{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 14px;font-size:clamp(17px,2.5vh,22px);font-weight:500}
+.tip:empty{display:none}
+</style>
+<main class="grid">
+  <section id="sky" class="sky sun">
+    <div class="now">
+      <div id="wicon" class="wicon"></div>
+      <div>
+        <p class="lbl" id="wlbl">Today's weather</p>
+        <p class="big"><span id="hi">--</span><small>high</small></p>
+        <p id="wline">Waiting for the morning update…</p>
+      </div>
+    </div>
+    <h2>What to wear</h2>
+    <div id="wear" class="wear"></div>
+    <p id="tip" class="tip"></p>
+  </section>
+
+<style>
+.side{display:flex;flex-direction:column}
+.card{border-radius:28px;padding:14px 20px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.lunch{background:var(--lunch);flex:1}
+.mains{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.mains li{background:rgba(255,255,255,.18);border-radius:14px;padding:7px 12px;font-size:clamp(19px,3vh,27px);font-weight:600;line-height:1.15}
+.mains li.msg{background:none;padding:0;font-weight:500}
+.sl{font-size:clamp(14px,2vh,17px);font-weight:500;opacity:.9;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(255,255,255,.92);color:#7a2a10;border-radius:999px;padding:3px 10px;font-size:clamp(14px,2vh,17px);font-weight:500}
+.fact{background:var(--leaf)}
+.space{background-color:var(--space);background-image:radial-gradient(circle at 82% 22%,rgba(255,255,255,.9) 0 1.5px,transparent 2.5px),radial-gradient(circle at 92% 64%,rgba(255,255,255,.7) 0 1px,transparent 2px),radial-gradient(circle at 70% 85%,rgba(255,255,255,.6) 0 1px,transparent 2px),radial-gradient(circle at 60% 12%,rgba(255,255,255,.6) 0 1px,transparent 2px)}
+.ft{font-size:clamp(19px,2.8vh,26px);font-weight:600;line-height:1.15}
+.fx{font-size:clamp(15px,2.2vh,20px);line-height:1.3}
+.fhead{display:flex;align-items:center;gap:8px}
+.fhead svg{width:28px;height:28px;flex:none}
+</style>
+  <div class="side">
+    <section class="card lunch">
+      <h2 id="lhead">Lunch at school</h2>
+      <ul id="mains" class="mains"><li class="msg">Loading the menu…</li></ul>
+      <p class="sl" id="slbl">On the side</p>
+      <div id="sides" class="chips"></div>
+    </section>
+  </div>
+  <div class="facts">
+    <section class="card fact">
+      <div class="fhead"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26C6 12 14 5 27 5c0 13-7 21-21 21z" fill="#bff0cf"/><path d="M6 26L19 13" stroke="#167c47" stroke-width="2.5" stroke-linecap="round"/></svg><h2>Nature fact of the day</h2></div>
+      <p class="ft" id="ft"></p>
+      <p class="fx" id="fx"></p>
+    </section>
+    <section class="card space">
+      <div class="fhead"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="#ffb547"/><ellipse cx="16" cy="16" rx="14" ry="4.5" fill="none" stroke="#ffe3a8" stroke-width="2" transform="rotate(-20 16 16)"/></svg><h2>Space fact of the day</h2></div>
+      <p class="ft" id="st"></p>
+      <p class="fx" id="sx"></p>
+    </section>
+  </div>
+</main>
+
+<style>
+.note{color:var(--soft);font-size:13px;padding:0 20px 10px;text-align:right}
+</style>
+<p id="note" class="note"></p>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>(n<10?'0':'')+n;
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CLOUD='<path d="M30 88H90a19 19 0 0 0-2-38 27 27 0 0 0-51 7 16 16 0 0 0-7 31z" fill="#fff"/>';
+const RAYS=(cx,cy,r)=>{let s='';for(let i=0;i<8;i++){const a=i*Math.PI/4,x1=cx+Math.cos(a)*(r+8),y1=cy+Math.sin(a)*(r+8),x2=cx+Math.cos(a)*(r+18),y2=cy+Math.sin(a)*(r+18);s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/>';}return s;};
+const SKY={
+ sun:'<circle cx="60" cy="60" r="24" fill="#ffd23f"/>'+RAYS(60,60,24),
+ part:'<circle cx="44" cy="42" r="18" fill="#ffd23f"/>'+RAYS(44,42,18)+CLOUD,
+ cloud:'<path d="M50 62H96a14 14 0 0 0-2-28 20 20 0 0 0-38 5z" fill="#dfe7f0"/>'+CLOUD,
+ rain:CLOUD+'<path d="M42 96l-5 12M62 96l-5 12M82 96l-5 12" stroke="#9fd6ff" stroke-width="6" stroke-linecap="round"/>',
+ snow:CLOUD+'<g fill="#fff"><circle cx="40" cy="102" r="5"/><circle cx="60" cy="110" r="5"/><circle cx="80" cy="102" r="5"/></g>',
+ storm:CLOUD+'<path d="M62 84l-14 20h12l-6 14 20-24H62l6-10z" fill="#ffd23f"/>'
+};
+const WORD={sun:'Sunny',part:'Partly cloudy',cloud:'Cloudy',rain:'Rainy',snow:'Snowy or icy',storm:'Stormy'};
+
+const C={
+ coat:['Winter coat','<path d="M20 12Q32 4 44 12L53 20 57 50 46 52V59H18V52L7 50 11 20Z" fill="#e23d4f"/><path d="M32 13V59" stroke="#fff" stroke-width="2.5"/><path d="M18 30H46M18 43H46" stroke="#b5283a" stroke-width="2.5"/>'],
+ jacket:['Jacket','<path d="M22 10L32 15 42 10 54 18 58 50 47 51V58H17V51L6 50 10 18Z" fill="#2f6fe0"/><path d="M32 15V58" stroke="#cfe0ff" stroke-width="2.5"/><path d="M22 10L32 22 42 10" fill="none" stroke="#1d4fae" stroke-width="3"/>'],
+ hoodie:['Hoodie','<path d="M22 12L32 9 42 12 54 20 58 50 47 51V58H17V51L6 50 10 20Z" fill="#7b5cd6"/><path d="M24 12Q32 26 40 12" fill="#5d40b5"/><rect x="22" y="40" width="20" height="10" rx="4" fill="#5d40b5"/>'],
+ longsleeve:['Long sleeves','<path d="M22 10L32 14 42 10 54 18 58 52 49 53 45 28V57H19V28L15 53 6 52 10 18Z" fill="#14a39a"/>'],
+ tshirt:['T-shirt','<path d="M22 10L32 14 42 10 56 20 50 30 44 26V56H20V26L14 30 8 20Z" fill="#ffb020"/>'],
+ pants:['Long pants','<path d="M18 7H46L48 58H36L32 26 28 58H16Z" fill="#3b5ba9"/><path d="M18 13H46" stroke="#2a4385" stroke-width="3"/>'],
+ shorts:['Shorts','<path d="M16 14H48L51 46H36L32 30 28 46H13Z" fill="#2aa6a0"/><path d="M16 20H48" stroke="#1d7f7a" stroke-width="3"/>'],
+ hat:['Warm hat','<path d="M14 40Q14 15 32 15T50 40Z" fill="#e23d4f"/><rect x="11" y="37" width="42" height="11" rx="4" fill="#ffd166"/><circle cx="32" cy="12" r="6" fill="#ffd166"/>'],
+ gloves:['Gloves','<path d="M21 58V35Q12 31 14 23 18 18 22 24V14Q22 6 32 6T42 14V58Z" fill="#1d9a58"/><rect x="19" y="48" width="25" height="10" rx="3" fill="#0f6e3c"/>'],
+ scarf:['Scarf','<path d="M12 18Q32 30 52 18V28Q32 40 12 28Z" fill="#ff6a3d"/><path d="M36 33L42 58H32L28 35Z" fill="#e2502a"/>'],
+ raincoat:['Rain coat','<path d="M20 12Q32 2 44 12L53 20 57 50 46 52V59H18V52L7 50 11 20Z" fill="#ffcc1f"/><path d="M32 14V59" stroke="#c99a00" stroke-width="2.5"/><path d="M22 14Q32 24 42 14" fill="none" stroke="#c99a00" stroke-width="2.5"/>'],
+ umbrella:['Umbrella','<path d="M6 32Q32 2 58 32 52 26 45 32 39 26 32 32 25 26 19 32 13 26 6 32Z" fill="#e0407a"/><path d="M32 32V52Q32 58 26 58" fill="none" stroke="#5b6878" stroke-width="3.5" stroke-linecap="round"/>'],
+ rainboots:['Rain boots','<path d="M16 8H32V40H47Q54 40 54 48V56H16Z" fill="#ffcc1f"/><rect x="14" y="6" width="20" height="6" rx="2" fill="#c99a00"/>'],
+ snowboots:['Snow boots','<path d="M16 12H32V40H47Q54 40 54 48V56H16Z" fill="#8a5a3b"/><rect x="13" y="6" width="22" height="9" rx="4" fill="#f2f2f2"/><path d="M16 50H54" stroke="#5c3a24" stroke-width="3"/>'],
+ shades:['Sunglasses','<circle cx="20" cy="34" r="11" fill="#1d2735"/><circle cx="44" cy="34" r="11" fill="#1d2735"/><path d="M31 32Q32 29 33 32M9 31L4 26M55 31L60 26" stroke="#1d2735" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+ water:['Water bottle','<rect x="22" y="16" width="20" height="42" rx="7" fill="#3aa0ff"/><rect x="26" y="8" width="12" height="9" rx="2" fill="#1d6fd6"/><rect x="22" y="30" width="20" height="8" fill="#9fd6ff"/>']
+};
+
+const FALLBACK=[
+ ['Octopuses have three hearts','Two hearts pump blood to the gills, and the third pumps it to the rest of the body.'],
+ ['Owls can turn their heads way around','An owl\'s eyes can\'t move, so it turns its whole head, up to about 270 degrees.'],
+ ['Butterflies taste with their feet','When a butterfly lands on a leaf, its feet tell it if the plant is good for its eggs.'],
+ ['Hummingbirds can fly backwards','They are the only birds that can, thanks to wings that twist in a figure eight.'],
+ ['Monarchs fly all the way to Mexico','Monarch butterflies pass right over Oklahoma each fall on a trip of up to 3,000 miles.'],
+ ['Armadillos have quadruplets','A nine-banded armadillo almost always has four identical babies at once.'],
+ ['Every snowflake has six sides','Water freezes into six-sided shapes, so snowflakes grow six arms.'],
+ ['Lightning is hotter than the sun','A lightning bolt is about five times hotter than the surface of the sun.'],
+ ['Sea stars have no blood','Instead of blood, they pump seawater through their bodies.'],
+ ['Elephants hear with their feet','They can feel deep rumbles from other elephants traveling through the ground.'],
+ ['Bamboo grows super fast','Some kinds of bamboo can grow about 3 feet in a single day.'],
+ ['Sloths can hold their breath a long time','A sloth can stay underwater for up to 40 minutes.'],
+ ['Bats are the only flying mammals','Other mammals can glide, but only bats really flap and fly.'],
+ ['Honeybees dance to give directions','A bee\'s "waggle dance" tells the hive which way to fly to find flowers.'],
+ ['Oklahoma\'s state bird has a super long tail','The scissor-tailed flycatcher\'s tail can be longer than the rest of its body.'],
+ ['A group of flamingos is a flamboyance','Flamingos are pink because of the shrimp and algae they eat.']
+];
+const SPACE=[
+ ['A day on Venus is longer than its year','Venus spins so slowly that it goes all the way around the Sun before it turns around once.'],
+ ['Saturn could float in water','Saturn is so light for its size that it would float in a giant bathtub.'],
+ ['The Sun is enormous','About 1.3 million Earths could fit inside the Sun.'],
+ ['Moon footprints last a long time','There is no wind or rain on the Moon, so astronauts\' footprints can stay for millions of years.'],
+ ['Jupiter has a storm bigger than Earth','The Great Red Spot is a giant storm that has been swirling for hundreds of years.'],
+ ['Neptune has the fastest winds','Winds on Neptune blow more than 1,200 miles per hour.'],
+ ['Sunlight takes 8 minutes to get here','The light you see from the Sun left it about 8 minutes ago.'],
+ ['Mars has the tallest volcano','Olympus Mons on Mars is about two and a half times as tall as Mount Everest.'],
+ ['Astronauts grow taller in space','Without gravity squishing their spines, astronauts can grow up to about 2 inches taller.'],
+ ['The Moon is drifting away','Every year the Moon moves about an inch and a half farther from Earth.'],
+ ['Uranus spins on its side','Uranus is tipped over, so it rolls around the Sun like a ball.'],
+ ['A year on Neptune is super long','Neptune takes about 165 Earth years to go around the Sun once.'],
+ ['Astronauts see 16 sunrises a day','The space station circles Earth about every 90 minutes.'],
+ ['Mars is red because of rust','The dirt on Mars has lots of iron in it that has rusted.'],
+ ['Shooting stars aren\'t stars','They are tiny bits of space dust burning up high in our sky.'],
+ ['The Moon has moonquakes','The Moon shakes a little sometimes, just like earthquakes on Earth.']
+];
+function pick(list,d,off){const start=new Date(d.getFullYear(),0,0),doy=Math.floor((d-start)/864e5),x=list[(doy+off)%list.length];return{title:x[0],text:x[1]};}
+
+function skyKind(w){
+ const c=String(w.cond||'').toLowerCase(),p=+w.rain||0,t=String(w.type||'').toLowerCase();
+ if(c.indexOf('thunder')>-1||c.indexOf('storm')>-1)return'storm';
+ if(/snow|sleet|ice|freez/.test(c))return'snow';
+ if(/rain|drizzle|shower/.test(c))return'rain';
+ if(p>=50)return t==='snow'?'snow':'rain';
+ if(c.indexOf('partly')>-1)return'part';
+ if(/cloud|overcast|fog/.test(c))return'cloud';
+ return'sun';
+}
+
+function dress(w){
+ const lo=+w.low,hi=+w.high,p=+w.rain||0,snow=String(w.type||'').toLowerCase()==='snow'||skyKind(w)==='snow',g=+w.gust||0;
+ const m=Math.round(lo+(hi-lo)*0.2),it=[],tips=[];
+ const wet=p>=40;
+ if(m<=32){it.push('coat','hat','gloves');if(m<=24)it.push('scarf');}
+ else if(m<=44){it.push('coat','hat');if(m<=38)it.push('gloves');}
+ else if(m<=54)it.push(wet&&!snow?'raincoat':'jacket');
+ else if(m<=64)it.push(wet&&!snow?'raincoat':'hoodie');
+ else if(hi<75)it.push(wet&&!snow?'raincoat':'longsleeve');
+ if(m>44&&it.indexOf('raincoat')<0&&wet&&!snow)it.push('raincoat');
+ it.push(hi>=78?'tshirt':(m>64?'longsleeve':'tshirt'));
+ it.push(hi>=78?'shorts':'pants');
+ if(wet&&snow){it.push('snowboots');if(it.indexOf('gloves')<0)it.push('gloves');tips.push('Snow or ice could fall. Snow boots on!');}
+ else if(wet){if(p>=60)it.push('umbrella','rainboots');tips.push('Good chance of rain. Keep your rain gear handy.');}
+ if(skyKind(w)==='sun'&&hi>=80)it.push('shades','water');
+ if(hi-m>=18)tips.push('Chilly morning, warmer afternoon. Wear layers you can take off at recess.');
+ if(g>=25)tips.push('Windy day! Zip up your jacket.');
+ if(hi>=90)tips.push('Hot one! Drink lots of water.');
+ if(!tips.length)tips.push(m<=40?'Bundle up for the walk in!':hi>=75?'Nice and warm today.':'Comfy weather today.');
+ const u=[];it.forEach(k=>{if(C[k]&&u.indexOf(k)<0)u.push(k)});
+ return{items:u,tip:tips.join(' '),morning:m};
+}
+
+let data=null,state='wait';
+
+function target(){
+ const now=new Date(),t=new Date(now);
+ const tomorrow=now.getHours()>=16;
+ if(tomorrow)t.setDate(t.getDate()+1);
+ return{now,d:t,k:keyOf(t),tomorrow};
+}
+
+function renderClock(){
+ const n=new Date(),h=n.getHours();
+ $('clock').textContent=n.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+ $('hello').textContent=h<12?'Good morning!':h<16?'Good afternoon!':'Good evening!';
+}
+
+function render(){
+ renderClock();
+ const T=target(),dow=T.d.getDay(),weekend=dow===0||dow===6;
+ const dayName=T.d.toLocaleDateString([], {weekday:'long'});
+ $('date').textContent=T.tomorrow?'Getting ready for tomorrow, '+T.d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'}):T.now.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
+ $('wlbl').textContent=(T.tomorrow?'Tomorrow':'Today')+"'s weather";
+ $('lhead').textContent=(T.tomorrow?dayName+"'s":"Today's")+' lunch at school';
+
+ const fc=live[T.k]||(data&&data.forecast?data.forecast.filter(x=>x&&x.date===T.k)[0]:null);
+ if(fc){
+  const k=skyKind(fc),r=dress(fc),p=Math.round(+fc.rain||0),pt=String(fc.type||'').toLowerCase()==='snow'?'snow':'rain';
+  $('sky').className='sky '+k;
+  $('wicon').innerHTML='<svg viewBox="0 0 120 120" aria-hidden="true">'+SKY[k]+'</svg>';
+  $('hi').textContent=Math.round(+fc.high)+'°';
+  $('wline').textContent=WORD[k]+'. About '+r.morning+'° in the morning, low '+Math.round(+fc.low)+'°. '+p+'% chance of '+pt+'.';
+  $('wear').innerHTML=r.items.map(k2=>'<div><svg viewBox="0 0 64 64" aria-hidden="true">'+C[k2][1]+'</svg>'+C[k2][0]+'</div>').join('');
+  $('tip').textContent=r.tip;
+ }else{
+  $('sky').className='sky cloud';$('wicon').innerHTML='<svg viewBox="0 0 120 120" aria-hidden="true">'+SKY.part+'</svg>';
+  $('hi').textContent='--';$('wear').innerHTML='';$('tip').textContent='';
+  $('wline').textContent=state==='wait'?'Loading the weather…':'The weather will show up after the morning update.';
+ }
+
+ const L=data&&data.lunch?data.lunch[T.k]:null;
+ let mains=[],sides=[],msg='';
+ if(weekend)msg="No school "+(T.tomorrow?'tomorrow':'today')+". Enjoy the weekend!";
+ else if(L&&L.none)msg='No school lunch '+(T.tomorrow?'tomorrow':'today')+'.';
+ else if(L){mains=L.main||[];sides=L.sides||[];if(!mains.length)msg='No menu posted.';}
+ else msg=state==='wait'?'Loading the menu…':"The menu isn't posted yet.";
+ $('mains').innerHTML=msg?'<li class="msg">'+esc(msg)+'</li>':mains.map(x=>'<li>'+esc(x)+'</li>').join('');
+ $('sides').innerHTML=sides.map(x=>'<span>'+esc(x)+'</span>').join('');
+ $('slbl').style.display=sides.length?'':'none';
+
+ let f=data&&data.facts?data.facts[T.k]:null;
+ if(!f||!f.title)f=pick(FALLBACK,T.d,0);
+ $('ft').textContent=f.title;$('fx').textContent=f.text||'';
+ let sp=data&&data.space?data.space[T.k]:null;
+ if(!sp||!sp.title)sp=pick(SPACE,T.d,5);
+ $('st').textContent=sp.title;$('sx').textContent=sp.text||'';
+
+ let n='';
+ if(state==='err'&&!data)n="Couldn't reach today's info. It will keep trying.";
+ else if(data&&data.updated){n='Menu and facts updated '+String(data.updated);if(data.updatedKey&&data.updatedKey!==keyOf(T.now))n+=' (this morning\'s update hasn\'t come in yet)';}
+ if(liveAt)n+=(n?' · ':'')+'Weather checked '+liveAt.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+ $('note').textContent=n;
+}
+
+let live={},liveAt=null;
+const started=Date.now();
+const WX='https://api.open-meteo.com/v1/forecast?latitude=36.02&longitude=-95.92&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max,snowfall_sum&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago&forecast_days=3';
+function getJSON(url){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+ return fetch(url,{cache:'no-store',signal:c.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();},e=>{clearTimeout(t);throw e;});
+}
+function wmo(c){
+ if(c>=95)return'thunderstorm';
+ if((c>=71&&c<=77)||c===85||c===86)return'snow';
+ if(c===56||c===57||c===66||c===67)return'sleet';
+ if(c>=51)return'rain';
+ if(c===45||c===48)return'fog';
+ if(c===3)return'cloudy';
+ if(c===2)return'partly_cloudy';
+ return'clear';
+}
+function loadWeather(){
+ return getJSON(WX).then(j=>{
+  const d=j&&j.daily;if(!d||!d.time)return;
+  const m={};
+  d.time.forEach((t,i)=>{
+   const cond=wmo(+d.weather_code[i]),sn=+(d.snowfall_sum&&d.snowfall_sum[i])||0;
+   if(d.temperature_2m_max[i]==null)return;
+   m[t]={date:t,high:+d.temperature_2m_max[i],low:+d.temperature_2m_min[i],rain:+(d.precipitation_probability_max&&d.precipitation_probability_max[i])||0,type:(cond==='snow'||cond==='sleet'||sn>0)?'snow':'rain',cond:cond,gust:+(d.wind_gusts_10m_max&&d.wind_gusts_10m_max[i])||0};
+  });
+  live=m;liveAt=new Date();render();
+ }).catch(()=>{});
+}
+function loadData(){
+ return getJSON('data.json?t='+Date.now()).then(j=>{data=j;state='ok';render();}).catch(()=>{state='err';render();});
+}
+
+render();
+loadData();loadWeather();
+setInterval(renderClock,15000);
+setInterval(()=>{
+ render();
+ const n=new Date();
+ if(n.getHours()===3&&Date.now()-started>2*3600e3){try{location.reload();}catch(e){}}
+},60000);
+setInterval(loadData,10*60e3);
+setInterval(loadWeather,30*60e3);
+}
+</script>
+</body>
+</html>
