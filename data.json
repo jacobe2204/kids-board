@@ -11,35 +11,30 @@
   "2026-12-17": {
    "text": "Those crunchy brown leaves can hang on until spring, when the new buds push them off.",
    "title": "Some oak trees keep their dead leaves all winter"
+  },
+  "2026-12-18": {
+   "text": "Northern cardinals don't fly south for winter. Their bright red feathers are easy to spot against snow and bare branches.",
+   "title": "Cardinals stay red all winter long"
   }
  },
  "forecast": [
   {
-   "cond": "clear",
-   "date": "2026-12-15",
-   "gust": 17,
-   "high": 53,
-   "low": 29,
-   "rain": 0,
-   "type": "snow"
-  },
-  {
-   "cond": "clear",
+   "cond": "partly_cloudy",
    "date": "2026-12-16",
    "gust": 33,
-   "high": 56,
-   "low": 36,
-   "rain": 15,
+   "high": 57,
+   "low": 35,
+   "rain": 0,
    "type": "rain"
   },
   {
    "cond": "clear",
    "date": "2026-12-17",
    "gust": 15,
-   "high": 52,
-   "low": 31,
+   "high": 50,
+   "low": 26,
    "rain": 0,
-   "type": "snow"
+   "type": "rain"
   },
   {
    "cond": "clear",
@@ -111,13 +106,13 @@
     "Crispy Chicken Salad"
    ],
    "sides": [
+    "Green Beans",
+    "Green Salad",
+    "Snap Peas & Carrots",
     "Whole Apple",
     "Blue Raspberry Raisins",
     "Fruit Punch Italian Ice",
-    "Assorted Fruit",
-    "Green Beans",
-    "Green Salad",
-    "Snap Peas & Carrots"
+    "Assorted Fruit"
    ]
   },
   "2026-12-17": {
@@ -129,7 +124,7 @@
    "sides": [
     "Baguette Roll",
     "Whole Apple",
-    "Mixzees Dried Fruit",
+    "Mixzees Assorted Dried Fruit",
     "Strawberry Applesauce Cup",
     "Assorted Fruit",
     "Crinkle Cut Fries",
@@ -150,6 +145,21 @@
     "Green Salad",
     "Assorted Fresh Vegetables"
    ]
+  },
+  "2026-12-21": {
+   "main": [],
+   "none": true,
+   "sides": []
+  },
+  "2026-12-22": {
+   "main": [],
+   "none": true,
+   "sides": []
+  },
+  "2026-12-23": {
+   "main": [],
+   "none": true,
+   "sides": []
   }
  },
  "space": {
@@ -164,8 +174,12 @@
   "2026-12-17": {
    "text": "The rings are made of billions of chunks of ice and rock, some as small as dust and some as big as a house.",
    "title": "Saturn's rings are mostly ice"
+  },
+  "2026-12-18": {
+   "text": "Jupiter is the biggest planet in our solar system. More than 1,000 Earths could fit inside it!",
+   "title": "Jupiter could hold over 1,000 Earths"
   }
  },
- "updated": "Tue Dec 15, 4:47 PM",
- "updatedKey": "2026-12-15"
+ "updated": "Wed Dec 16, 5:35 AM",
+ "updatedKey": "2026-12-16"
 }
