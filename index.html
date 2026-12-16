@@ -113,6 +113,9 @@ h2{font-size:clamp(18px,2.6vh,24px);font-weight:600;letter-spacing:.01em}
 .note{color:var(--soft);font-size:13px;padding:0 20px 10px;text-align:right}
 </style>
 <p id="note" class="note"></p>
+<script>
+window.onerror=function(msg,src,line,col){var n=document.getElementById('note');if(n){n.textContent='Problem: '+msg+' (line '+line+':'+col+')';n.style.color='#d9512a';n.style.fontSize='16px';}};
+</script>
 
 <script>
 {
