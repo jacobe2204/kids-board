@@ -118,7 +118,8 @@ window.onerror=function(msg,src,line,col){var n=document.getElementById('note');
 </script>
 
 <script>
-{
+(function(){
+"use strict";
 const $=id=>document.getElementById(id);
 const pad=n=>(n<10?'0':'')+n;
 const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -332,7 +333,7 @@ setInterval(()=>{
 },60000);
 setInterval(loadData,10*60e3);
 setInterval(loadWeather,30*60e3);
-}
+})();
 </script>
 </body>
 </html>
