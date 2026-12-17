@@ -1,30 +1,21 @@
 {
- "updated": "Wed Dec 16, 3:40 PM",
- "updatedKey": "2026-12-16",
+ "updated": "Thu Dec 17, 5:34 AM",
+ "updatedKey": "2026-12-17",
  "forecast": [
-  {
-   "cond": "partly_cloudy",
-   "date": "2026-12-16",
-   "gust": 33,
-   "high": 57,
-   "low": 35,
-   "rain": 0,
-   "type": "rain"
-  },
   {
    "cond": "clear",
    "date": "2026-12-17",
    "gust": 15,
-   "high": 50,
-   "low": 26,
+   "high": 52,
+   "low": 30,
    "rain": 0,
    "type": "rain"
   },
   {
-   "cond": "clear",
+   "cond": "cloudy",
    "date": "2026-12-18",
    "gust": 11,
-   "high": 52,
+   "high": 50,
    "low": 29,
    "rain": 5,
    "type": "rain"
@@ -67,22 +58,6 @@
   }
  ],
  "lunch": {
-  "2026-12-15": {
-   "main": [
-    "Corn Dog",
-    "Turkey & Cheese Sub",
-    "Crispy Chicken Salad"
-   ],
-   "sides": [
-    "Whole Apple",
-    "Mixzees Dried Fruit",
-    "Blueberries",
-    "Assorted Fruit",
-    "Sweet Corn",
-    "Green Salad",
-    "Fresh Baby Carrots"
-   ]
-  },
   "2026-12-16": {
    "main": [
     "Mac & Cheese",
@@ -147,10 +122,6 @@
   }
  },
  "facts": {
-  "2026-12-15": {
-   "text": "Up to two-thirds of the water in a wood frog's body turns to ice and its heart stops. In spring it thaws out and hops away!",
-   "title": "Wood frogs freeze solid in winter"
-  },
   "2026-12-16": {
    "text": "In fall, chickadees hide seeds in thousands of different places, and they remember where lots of them are all winter long.",
    "title": "Chickadees remember thousands of hiding spots"
@@ -162,13 +133,13 @@
   "2026-12-18": {
    "text": "Northern cardinals don't fly south for winter. Their bright red feathers are easy to spot against snow and bare branches.",
    "title": "Cardinals stay red all winter long"
+  },
+  "2026-12-19": {
+   "title": "Bald eagles spend winter in Oklahoma",
+   "text": "Lots of bald eagles fly to Oklahoma each winter. They hang out near lakes and rivers and catch fish for dinner."
   }
  },
  "space": {
-  "2026-12-15": {
-   "text": "On December 21, our half of Earth tips farthest from the Sun, so we get the least daylight of the whole year.",
-   "title": "The shortest day of the year is coming"
-  },
   "2026-12-16": {
    "text": "Most meteor showers come from comets, but the Geminids each December come from bits of an asteroid called Phaethon.",
    "title": "December's shooting stars come from an asteroid"
@@ -180,6 +151,10 @@
   "2026-12-18": {
    "text": "Jupiter is the biggest planet in our solar system. More than 1,000 Earths could fit inside it!",
    "title": "Jupiter could hold over 1,000 Earths"
+  },
+  "2026-12-19": {
+   "title": "Venus is the hottest planet",
+   "text": "Venus isn't the closest planet to the Sun, but its thick clouds trap heat like a blanket. That makes it the hottest planet!"
   }
  }
 }
