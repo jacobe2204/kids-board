@@ -1,23 +1,23 @@
 {
- "updated": "Fri Dec 18, 5:34 AM",
+ "updated": "Fri Dec 18, 3:40 PM",
  "updatedKey": "2026-12-18",
  "forecast": [
   {
-   "cond": "cloudy",
+   "cond": "partly_cloudy",
    "date": "2026-12-18",
    "gust": 11,
-   "high": 51,
+   "high": 49,
    "low": 29,
-   "rain": 5,
+   "rain": 7,
    "type": "rain"
   },
   {
    "cond": "clear",
    "date": "2026-12-19",
    "gust": 15,
-   "high": 57,
-   "low": 31,
-   "rain": 0,
+   "high": 59,
+   "low": 38,
+   "rain": 6,
    "type": "rain"
   },
   {
