@@ -1,21 +1,12 @@
 {
- "updated": "Thu Dec 17, 3:34 PM",
- "updatedKey": "2026-12-17",
+ "updated": "Fri Dec 18, 5:34 AM",
+ "updatedKey": "2026-12-18",
  "forecast": [
-  {
-   "cond": "clear",
-   "date": "2026-12-17",
-   "gust": 15,
-   "high": 52,
-   "low": 30,
-   "rain": 0,
-   "type": "rain"
-  },
   {
    "cond": "cloudy",
    "date": "2026-12-18",
    "gust": 11,
-   "high": 50,
+   "high": 51,
    "low": 29,
    "rain": 5,
    "type": "rain"
@@ -24,7 +15,7 @@
    "cond": "clear",
    "date": "2026-12-19",
    "gust": 15,
-   "high": 60,
+   "high": 57,
    "low": 31,
    "rain": 0,
    "type": "rain"
@@ -58,22 +49,6 @@
   }
  ],
  "lunch": {
-  "2026-12-16": {
-   "main": [
-    "Mac & Cheese",
-    "Pizza Kit Bento",
-    "Crispy Chicken Salad"
-   ],
-   "sides": [
-    "Green Beans",
-    "Green Salad",
-    "Snap Peas & Carrots",
-    "Whole Apple",
-    "Blue Raspberry Raisins",
-    "Fruit Punch Italian Ice",
-    "Assorted Fruit"
-   ]
-  },
   "2026-12-17": {
    "main": [
     "Chicken Nuggets",
@@ -122,10 +97,6 @@
   }
  },
  "facts": {
-  "2026-12-16": {
-   "text": "In fall, chickadees hide seeds in thousands of different places, and they remember where lots of them are all winter long.",
-   "title": "Chickadees remember thousands of hiding spots"
-  },
   "2026-12-17": {
    "text": "Those crunchy brown leaves can hang on until spring, when the new buds push them off.",
    "title": "Some oak trees keep their dead leaves all winter"
@@ -137,13 +108,13 @@
   "2026-12-19": {
    "title": "Bald eagles spend winter in Oklahoma",
    "text": "Lots of bald eagles fly to Oklahoma each winter. They hang out near lakes and rivers and catch fish for dinner."
+  },
+  "2026-12-20": {
+   "title": "Forgetful squirrels help plant new trees",
+   "text": "Squirrels bury acorns to eat in winter. The ones they forget can sprout into brand-new oak trees!"
   }
  },
  "space": {
-  "2026-12-16": {
-   "text": "Most meteor showers come from comets, but the Geminids each December come from bits of an asteroid called Phaethon.",
-   "title": "December's shooting stars come from an asteroid"
-  },
   "2026-12-17": {
    "text": "The rings are made of billions of chunks of ice and rock, some as small as dust and some as big as a house.",
    "title": "Saturn's rings are mostly ice"
@@ -155,6 +126,10 @@
   "2026-12-19": {
    "title": "Venus is the hottest planet",
    "text": "Venus isn't the closest planet to the Sun, but its thick clouds trap heat like a blanket. That makes it the hottest planet!"
+  },
+  "2026-12-20": {
+   "title": "Moon footprints can last a very long time",
+   "text": "The Moon has no wind or rain. So the footprints astronauts left there can stay for millions of years!"
   }
  }
 }
