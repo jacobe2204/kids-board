@@ -1,6 +1,6 @@
 {
- "updated": "Fri Dec 18, 3:40 PM",
- "updatedKey": "2026-12-18",
+ "updated": "Sat Dec 19, 5:40 AM",
+ "updatedKey": "2026-12-19",
  "forecast": [
   {
    "cond": "partly_cloudy",
@@ -49,22 +49,6 @@
   }
  ],
  "lunch": {
-  "2026-12-17": {
-   "main": [
-    "Chicken Nuggets",
-    "Turkey & Cheese Sub",
-    "Crispy Chicken Salad"
-   ],
-   "sides": [
-    "Baguette Roll",
-    "Whole Apple",
-    "Mixzees Assorted Dried Fruit",
-    "Strawberry Applesauce Cup",
-    "Assorted Fruit",
-    "Crinkle Cut Fries",
-    "Green Salad"
-   ]
-  },
   "2026-12-18": {
    "main": [
     "Cici's Cheese Pizza",
@@ -97,10 +81,6 @@
   }
  },
  "facts": {
-  "2026-12-17": {
-   "text": "Those crunchy brown leaves can hang on until spring, when the new buds push them off.",
-   "title": "Some oak trees keep their dead leaves all winter"
-  },
   "2026-12-18": {
    "text": "Northern cardinals don't fly south for winter. Their bright red feathers are easy to spot against snow and bare branches.",
    "title": "Cardinals stay red all winter long"
@@ -112,13 +92,13 @@
   "2026-12-20": {
    "title": "Forgetful squirrels help plant new trees",
    "text": "Squirrels bury acorns to eat in winter. The ones they forget can sprout into brand-new oak trees!"
+  },
+  "2026-12-21": {
+   "title": "Armadillo babies are always identical quadruplets",
+   "text": "Nine-banded armadillos live in Oklahoma. A mother almost always has four babies at once, and all four are exactly alike!"
   }
  },
  "space": {
-  "2026-12-17": {
-   "text": "The rings are made of billions of chunks of ice and rock, some as small as dust and some as big as a house.",
-   "title": "Saturn's rings are mostly ice"
-  },
   "2026-12-18": {
    "text": "Jupiter is the biggest planet in our solar system. More than 1,000 Earths could fit inside it!",
    "title": "Jupiter could hold over 1,000 Earths"
@@ -130,6 +110,10 @@
   "2026-12-20": {
    "title": "Moon footprints can last a very long time",
    "text": "The Moon has no wind or rain. So the footprints astronauts left there can stay for millions of years!"
+  },
+  "2026-12-21": {
+   "title": "Winter officially starts on Monday",
+   "text": "Monday is the winter solstice, the first day of winter. It has the shortest daytime and the longest night of the whole year!"
   }
  }
 }
