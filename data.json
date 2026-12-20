@@ -1,42 +1,24 @@
 {
- "updated": "Sat Dec 19, 3:34 PM",
- "updatedKey": "2026-12-19",
+ "updated": "Sun Dec 20, 5:34 AM",
+ "updatedKey": "2026-12-20",
  "forecast": [
   {
-   "cond": "partly_cloudy",
-   "date": "2026-12-18",
-   "gust": 11,
-   "high": 49,
-   "low": 29,
-   "rain": 7,
-   "type": "rain"
-  },
-  {
-   "cond": "clear",
-   "date": "2026-12-19",
-   "gust": 15,
-   "high": 58,
-   "low": 38,
-   "rain": 0,
-   "type": "rain"
-  },
-  {
-   "cond": "clear",
    "date": "2026-12-20",
-   "gust": 22,
-   "high": 62,
-   "low": 38,
-   "rain": 0,
-   "type": "rain"
+   "high": 63,
+   "low": 39,
+   "rain": 2,
+   "type": "rain",
+   "cond": "clear",
+   "gust": 10
   },
   {
-   "cond": "cloudy",
    "date": "2026-12-21",
-   "gust": 31,
-   "high": 65,
-   "low": 52,
-   "rain": 10,
-   "type": "rain"
+   "high": 64,
+   "low": 45,
+   "rain": 23,
+   "type": "rain",
+   "cond": "partly_cloudy",
+   "gust": 35
   },
   {
    "cond": "rain",
@@ -49,21 +31,6 @@
   }
  ],
  "lunch": {
-  "2026-12-18": {
-   "main": [
-    "Cici's Cheese Pizza",
-    "Cici's Pepperoni Pizza",
-    "Turkey & Cheese Sub",
-    "Crispy Chicken Salad"
-   ],
-   "sides": [
-    "Whole Apple",
-    "Assorted Fruit",
-    "Peas & Carrots",
-    "Green Salad",
-    "Assorted Fresh Vegetables"
-   ]
-  },
   "2026-12-21": {
    "main": [],
    "none": true,
@@ -81,10 +48,6 @@
   }
  },
  "facts": {
-  "2026-12-18": {
-   "text": "Northern cardinals don't fly south for winter. Their bright red feathers are easy to spot against snow and bare branches.",
-   "title": "Cardinals stay red all winter long"
-  },
   "2026-12-19": {
    "title": "Bald eagles spend winter in Oklahoma",
    "text": "Lots of bald eagles fly to Oklahoma each winter. They hang out near lakes and rivers and catch fish for dinner."
@@ -96,13 +59,13 @@
   "2026-12-21": {
    "title": "Armadillo babies are always identical quadruplets",
    "text": "Nine-banded armadillos live in Oklahoma. A mother almost always has four babies at once, and all four are exactly alike!"
+  },
+  "2026-12-22": {
+   "title": "Snowflakes grow with six arms",
+   "text": "Snowflakes start as tiny bits of ice high in the clouds. As they fall, they grow into shapes with six arms or six sides!"
   }
  },
  "space": {
-  "2026-12-18": {
-   "text": "Jupiter is the biggest planet in our solar system. More than 1,000 Earths could fit inside it!",
-   "title": "Jupiter could hold over 1,000 Earths"
-  },
   "2026-12-19": {
    "title": "Venus is the hottest planet",
    "text": "Venus isn't the closest planet to the Sun, but its thick clouds trap heat like a blanket. That makes it the hottest planet!"
@@ -114,6 +77,10 @@
   "2026-12-21": {
    "title": "Winter officially starts on Monday",
    "text": "Monday is the winter solstice, the first day of winter. It has the shortest daytime and the longest night of the whole year!"
+  },
+  "2026-12-22": {
+   "title": "The Sun is a star too",
+   "text": "The Sun is a star, just like the twinkly ones you see at night. It looks so big and bright because it is much closer to us."
   }
  }
 }
