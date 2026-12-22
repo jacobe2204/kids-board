@@ -1,21 +1,21 @@
 {
- "updated": "Tue Dec 22, 5:40 AM",
+ "updated": "Tue Dec 22, 3:40 PM",
  "updatedKey": "2026-12-22",
  "forecast": [
   {
    "date": "2026-12-22",
-   "high": 68,
-   "low": 36,
-   "rain": 70,
+   "high": 72,
+   "low": 30,
+   "rain": 89,
    "type": "rain",
    "cond": "rain",
    "gust": 35
   },
   {
    "date": "2026-12-23",
-   "high": 38,
-   "low": 22,
-   "rain": 50,
+   "high": 36,
+   "low": 23,
+   "rain": 100,
    "type": "snow",
    "cond": "snow",
    "gust": 40
