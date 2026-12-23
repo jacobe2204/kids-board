@@ -1,32 +1,27 @@
 {
- "updated": "Tue Dec 22, 3:40 PM",
- "updatedKey": "2026-12-22",
+ "updated": "Wed Dec 23, 5:41 AM",
+ "updatedKey": "2026-12-23",
  "forecast": [
-  {
-   "date": "2026-12-22",
-   "high": 72,
-   "low": 30,
-   "rain": 89,
-   "type": "rain",
-   "cond": "rain",
-   "gust": 35
-  },
   {
    "date": "2026-12-23",
    "high": 36,
-   "low": 23,
-   "rain": 100,
+   "low": 24,
+   "rain": 30,
    "type": "snow",
    "cond": "snow",
-   "gust": 40
+   "gust": 35
+  },
+  {
+   "date": "2026-12-24",
+   "high": 42,
+   "low": 26,
+   "rain": 0,
+   "type": "rain",
+   "cond": "clear",
+   "gust": 25
   }
  ],
  "lunch": {
-  "2026-12-21": {
-   "main": [],
-   "none": true,
-   "sides": []
-  },
   "2026-12-22": {
    "main": [],
    "none": true,
@@ -39,10 +34,6 @@
   }
  },
  "facts": {
-  "2026-12-21": {
-   "title": "Armadillo babies are always identical quadruplets",
-   "text": "Nine-banded armadillos live in Oklahoma. A mother almost always has four babies at once, and all four are exactly alike!"
-  },
   "2026-12-22": {
    "title": "Snowflakes grow with six arms",
    "text": "Snowflakes start as tiny bits of ice high in the clouds. As they fall, they grow into shapes with six arms or six sides!"
@@ -54,13 +45,13 @@
   "2026-12-24": {
    "title": "Oklahoma's state bird flies south for winter",
    "text": "The scissor-tailed flycatcher is Oklahoma's state bird. Each fall it flies all the way to Mexico and Central America, then comes back in spring!"
+  },
+  "2026-12-25": {
+   "title": "Poinsettia's red parts are really leaves",
+   "text": "Poinsettias first grew wild in Mexico. Their bright red parts are special leaves, and the real flowers are the tiny yellow buds in the middle!"
   }
  },
  "space": {
-  "2026-12-21": {
-   "title": "Winter officially starts on Monday",
-   "text": "Monday is the winter solstice, the first day of winter. It has the shortest daytime and the longest night of the whole year!"
-  },
   "2026-12-22": {
    "title": "The Sun is a star too",
    "text": "The Sun is a star, just like the twinkly ones you see at night. It looks so big and bright because it is much closer to us."
@@ -72,6 +63,10 @@
   "2026-12-24": {
    "title": "Astronauts circled the Moon on Christmas Eve",
    "text": "On Christmas Eve in 1968, the Apollo 8 astronauts became the first people ever to fly around the Moon and see it up close!"
+  },
+  "2026-12-25": {
+   "title": "A comet's tail points away from the Sun",
+   "text": "Comets are big balls of ice and dust. When one gets near the Sun, it grows a glowing tail that always points away from the Sun!"
   }
  }
 }
