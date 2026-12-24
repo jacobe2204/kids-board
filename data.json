@@ -1,16 +1,7 @@
 {
- "updated": "Wed Dec 23, 3:40 PM",
- "updatedKey": "2026-12-23",
+ "updated": "Thu Dec 24, 5:40 AM",
+ "updatedKey": "2026-12-24",
  "forecast": [
-  {
-   "date": "2026-12-23",
-   "high": 36,
-   "low": 24,
-   "rain": 30,
-   "type": "snow",
-   "cond": "snow",
-   "gust": 35
-  },
   {
    "date": "2026-12-24",
    "high": 42,
@@ -19,14 +10,18 @@
    "type": "rain",
    "cond": "clear",
    "gust": 25
+  },
+  {
+   "date": "2026-12-25",
+   "high": 55,
+   "low": 28,
+   "rain": 10,
+   "type": "rain",
+   "cond": "clear",
+   "gust": 20
   }
  ],
  "lunch": {
-  "2026-12-22": {
-   "main": [],
-   "none": true,
-   "sides": []
-  },
   "2026-12-23": {
    "main": [],
    "none": true,
@@ -34,10 +29,6 @@
   }
  },
  "facts": {
-  "2026-12-22": {
-   "title": "Snowflakes grow with six arms",
-   "text": "Snowflakes start as tiny bits of ice high in the clouds. As they fall, they grow into shapes with six arms or six sides!"
-  },
   "2026-12-23": {
    "title": "Reindeer eyes turn blue in winter",
    "text": "Reindeer live where winter is very dark. Their eyes change from gold to deep blue in winter, which helps them see in dim light!"
@@ -49,13 +40,13 @@
   "2026-12-25": {
    "title": "Poinsettia's red parts are really leaves",
    "text": "Poinsettias first grew wild in Mexico. Their bright red parts are special leaves, and the real flowers are the tiny yellow buds in the middle!"
+  },
+  "2026-12-26": {
+   "title": "Owls fly almost without a sound",
+   "text": "Owls have soft, fringed feathers that hush the air as they fly. That lets them glide through the night almost silently!"
   }
  },
  "space": {
-  "2026-12-22": {
-   "title": "The Sun is a star too",
-   "text": "The Sun is a star, just like the twinkly ones you see at night. It looks so big and bright because it is much closer to us."
-  },
   "2026-12-23": {
    "title": "Mars has the biggest volcano we know",
    "text": "Olympus Mons on Mars is the biggest volcano in the solar system. It is more than twice as tall as Mount Everest!"
@@ -67,6 +58,10 @@
   "2026-12-25": {
    "title": "A comet's tail points away from the Sun",
    "text": "Comets are big balls of ice and dust. When one gets near the Sun, it grows a glowing tail that always points away from the Sun!"
+  },
+  "2026-12-26": {
+   "title": "The Moon is slowly drifting away",
+   "text": "Every year the Moon moves about 1.5 inches farther from Earth. That is about as fast as your fingernails grow!"
   }
  }
 }
