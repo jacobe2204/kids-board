@@ -1,16 +1,7 @@
 {
- "updated": "Thu Dec 24, 3:40 PM",
- "updatedKey": "2026-12-24",
+ "updated": "Fri Dec 25, 5:34 AM",
+ "updatedKey": "2026-12-25",
  "forecast": [
-  {
-   "date": "2026-12-24",
-   "high": 42,
-   "low": 26,
-   "rain": 0,
-   "type": "rain",
-   "cond": "clear",
-   "gust": 30
-  },
   {
    "date": "2026-12-25",
    "high": 55,
@@ -19,20 +10,19 @@
    "type": "rain",
    "cond": "clear",
    "gust": 25
+  },
+  {
+   "date": "2026-12-26",
+   "high": 55,
+   "low": 42,
+   "rain": 0,
+   "type": "rain",
+   "cond": "clear",
+   "gust": 15
   }
  ],
- "lunch": {
-  "2026-12-23": {
-   "main": [],
-   "none": true,
-   "sides": []
-  }
- },
+ "lunch": {},
  "facts": {
-  "2026-12-23": {
-   "title": "Reindeer eyes turn blue in winter",
-   "text": "Reindeer live where winter is very dark. Their eyes change from gold to deep blue in winter, which helps them see in dim light!"
-  },
   "2026-12-24": {
    "title": "Oklahoma's state bird flies south for winter",
    "text": "The scissor-tailed flycatcher is Oklahoma's state bird. Each fall it flies all the way to Mexico and Central America, then comes back in spring!"
@@ -44,13 +34,13 @@
   "2026-12-26": {
    "title": "Owls fly almost without a sound",
    "text": "Owls have soft, fringed feathers that hush the air as they fly. That lets them glide through the night almost silently!"
+  },
+  "2026-12-27": {
+   "title": "Sea otters hold hands while they sleep",
+   "text": "Sea otters sometimes hold paws while they nap on the water. It keeps them from floating away from each other!"
   }
  },
  "space": {
-  "2026-12-23": {
-   "title": "Mars has the biggest volcano we know",
-   "text": "Olympus Mons on Mars is the biggest volcano in the solar system. It is more than twice as tall as Mount Everest!"
-  },
   "2026-12-24": {
    "title": "Astronauts circled the Moon on Christmas Eve",
    "text": "On Christmas Eve in 1968, the Apollo 8 astronauts became the first people ever to fly around the Moon and see it up close!"
@@ -62,6 +52,10 @@
   "2026-12-26": {
    "title": "The Moon is slowly drifting away",
    "text": "Every year the Moon moves about 1.5 inches farther from Earth. That is about as fast as your fingernails grow!"
+  },
+  "2026-12-27": {
+   "title": "Jupiter has a storm bigger than Earth",
+   "text": "Jupiter's Great Red Spot is a giant swirling storm. It is wider than our whole planet and has been spinning for over 150 years!"
   }
  }
 }
