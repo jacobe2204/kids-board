@@ -12,12 +12,13 @@ const https = require('https');
 const { execFileSync } = require('child_process');
 const { makeScript, midnight } = require('./google-fake.js');
 
-function loadPlaywright() {
-  for (const name of [process.env.PLAYWRIGHT_MODULE, 'playwright', '/opt/npm-tools/node_modules/playwright']) {
-    if (!name) continue;
-    try { return require(name); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
+// The tests borrow three packages that the site itself never uses: playwright, pngjs, jsqr.
+// Install them anywhere and list their node_modules folders in TEST_MODULES.
+function borrow(name) {
+  for (const dir of [''].concat((process.env.TEST_MODULES || '').split(path.delimiter).filter(Boolean))) {
+    try { return require(dir ? path.join(dir, name) : name); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
   }
-  throw new Error('Install playwright, or point PLAYWRIGHT_MODULE at it, to run the browser tests');
+  throw new Error('Install ' + name + ' and list its node_modules folder in TEST_MODULES to run the browser tests');
 }
 
 const APP = 'AKfycbTESTONLY_0123456789-abcdefghij';
@@ -106,7 +107,7 @@ async function openStage(options) {
     socket.on('error', () => inside.destroy());
   });
   await new Promise((r) => doorman.listen(0, '127.0.0.1', r));
-  const browser = await loadPlaywright().chromium.launch({ proxy: { server: 'http://127.0.0.1:' + doorman.address().port }, args: ['--ignore-certificate-errors'] });
+  const browser = await borrow('playwright').chromium.launch({ proxy: { server: 'http://127.0.0.1:' + doorman.address().port }, args: ['--ignore-certificate-errors'] });
 
   // A family code made the way the owner would: the first device, then more from it.
   const first = script.post({ v: 1, do: 'claim', name: 'Test bench' });
@@ -138,4 +139,4 @@ async function openStage(options) {
   };
 }
 
-module.exports = { openStage, at, FAMILY, PAGE, APP, EXEC };
+module.exports = { openStage, borrow, at, FAMILY, PAGE, APP, EXEC };

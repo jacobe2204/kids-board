@@ -74,7 +74,7 @@
       var s = C.skyOf(d.code, true);
       return el('div', { class: 'day-sky', title: s.words }, picture(s.icon), el('b', { text: d.hi + '°' }), el('span', { text: d.lo + '°' }));
     },
-    draw: function (box, today) {
+    draw: function (box, today, corner) {
       var now = sky.now, d = sky.days[today], s = now ? C.skyOf(now.code, now.isDay) : null, clock = new Date();
       var kids = [el('div', { class: 'when' },
         el('p', { class: 'clock', text: C.timeText(clock.getTime()).replace(/^(\d+) /, '$1:00 ') }),
@@ -91,6 +91,7 @@
       } else if (!place || failed) {
         kids.push(el('p', { class: 'facts', text: place ? "The weather isn't loading. It will keep trying." : 'Choose a town in Settings to see the weather.' }));
       }
+      kids.push(corner);
       box.className = 'sky tone-' + (s ? s.tone : 'sun');
       Fam.swap(box, kids);
     }

@@ -73,4 +73,37 @@
     clearTimeout(hush);
     hush = setTimeout(function () { box.classList.remove('on'); }, Math.max(4000, text.length * 80));
   };
+
+  var el = Fam.el;
+
+  /* ---- A panel over the page, for forms and settings. It can hold several pages in turn. ---- */
+  Fam.sheet = function () {
+    var head = el('h2', { id: 'sheet-title', tabindex: '-1' }), back = el('button', { type: 'button', class: 'round', 'aria-label': 'Back', hidden: true }, Fam.icon('left'));
+    var body = el('div', { class: 'sheet-body' });
+    var box = el('dialog', { class: 'sheet', 'aria-labelledby': 'sheet-title' },
+      el('header', { class: 'sheet-head' }, back, head, el('button', { type: 'button', class: 'round', 'aria-label': 'Close', onclick: function () { close(); } }, Fam.icon('close'))), body);
+    var goBack = null;
+    function close() {
+      if (box.open && box.close) box.close();
+      box.remove();
+    }
+    back.addEventListener('click', function () { goBack(); });
+    box.addEventListener('close', function () { box.remove(); });
+    box.addEventListener('mousedown', function (e) { if (e.target === box) close(); });
+    document.body.appendChild(box);
+    if (box.showModal) box.showModal(); else box.setAttribute('open', '');
+    return {
+      show: function (title, kids, onback) {
+        head.textContent = title;
+        goBack = onback || null;
+        back.hidden = !onback;
+        body.textContent = '';
+        body.appendChild(el('div', null, kids));
+        body.scrollTop = 0;
+        (body.querySelector('[data-first]') || head).focus();
+      },
+      close: close
+    };
+  };
+  Fam.busy = function () { return !!document.querySelector('dialog[open]'); };
 })();

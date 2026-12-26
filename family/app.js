@@ -10,6 +10,12 @@
   var kind = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && touch) ? 'iPad' : /Macintosh/.test(ua) ? 'Mac' : /Android/.test(ua) ? 'Android' : 'Computer';
   var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 
+  Fam.theme = function (name) {
+    if (name === 'light' || name === 'dark') document.documentElement.setAttribute('data-theme', name);
+    else document.documentElement.removeAttribute('data-theme');
+  };
+  Fam.theme(link.prefs().theme);
+
   function mode(name) {
     document.body.className = name;
     door.hidden = name !== 'is-code';
@@ -114,6 +120,18 @@
     return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
   };
 
+  /* ---- Phones: a bar at the bottom that jumps to each part ---- */
+  function jump(id) {
+    return function () {
+      var y = id ? document.getElementById(id).getBoundingClientRect().top + window.pageYOffset - 8 : 0;
+      window.scrollTo({ top: y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+  }
+  [['Today', 'sun', ''], ['To-dos', 'list', 'todos'], ['Calendar', 'grid', 'cal']].forEach(function (b) {
+    document.getElementById('bar').appendChild(el('button', { type: 'button', onclick: jump(b[2]) }, Fam.icon(b[1]), el('span', { text: b[0] })));
+  });
+  document.getElementById('bar').appendChild(el('button', { type: 'button', class: 'add', onclick: function () { Fam.forms.add(); } }, Fam.icon('plus'), el('span', { text: 'Add' })));
+
   /* ---- Running ---- */
   var PARTS = ['sky', 'people', 'today', 'todos', 'cal'];
   var info = null;            // the last answer from the script
@@ -133,6 +151,31 @@
       return seen[id] ? false : (seen[id] = true);
     });
   }
+
+  Fam.info = function () { return info; };
+  Fam.only = function () { return at.only; };
+  // Sends a change, then applies what came back to what is on screen.
+  Fam.save = function (action, args, apply) {
+    changes++;
+    saving++;
+    return link.call(action, args).then(function (r) {
+      saving--;
+      changes++;
+      if (apply) apply(r, info);
+      link.keep(info);
+      Fam.redraw();
+      return r;
+    }, function (err) {
+      saving--;
+      if (err.why === 'code') lockOut(GONE);
+      throw err;
+    });
+  };
+  // Every loaded copy of the events, for changes that touch them.
+  Fam.eventLists = function (change) {
+    info.events = change(info.events);
+    if (far) far.events = change(far.events);
+  };
 
   Fam.redraw = function () {
     if (!info || home.hidden) return;

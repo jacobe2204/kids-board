@@ -31,7 +31,7 @@
     var card = el('button', {
       type: 'button',
       class: 'ev m-' + (people.length === 1 ? people[0].color : 'none') + (over ? ' over' : '') + (on ? ' on' : '') + (ev.allDay ? ' whole' : ''),
-      onclick: function () { if (Fam.forms) Fam.forms.event(ev); }
+      onclick: function () { Fam.forms.event(ev); }
     },
     people.length ? el('span', { class: 'mags' }, people.map(function (p) { return Fam.magnet(p.color, 'full'); }), el('span', { class: 'hush', text: 'For ' + people.map(function (p) { return p.name; }).join(', ') + '.' })) : null,
     ev.allDay ? null : [
@@ -111,7 +111,8 @@
         el('h2', { text: period(st) }),
         el('button', { type: 'button', class: 'btn small', text: 'Today', 'aria-label': 'Go to today', hidden: !away, onclick: function () { Fam.go({ day: st.today }); } }),
         person ? el('button', { type: 'button', class: 'btn small only', 'aria-label': 'Show everyone', onclick: function () { Fam.go({ only: '' }); } }, Fam.magnet(person.color, 'full'), el('span', { text: 'Only ' + person.name }), Fam.icon('close')) : null,
-        views),
+        views,
+        el('button', { type: 'button', class: 'btn main small add', onclick: function () { Fam.forms.add(st.day); } }, Fam.icon('plus'), el('span', { text: 'Add' }))),
       st.view === 'month' ? monthBoard(st, events) : st.view === 'day' ? dayBoard(st, events) : weekBoard(st, events)
     ]);
   }
@@ -129,7 +130,7 @@
     var notes = [item.done && t.doneBy ? 'Done by ' + t.doneBy : dueText(t, st)].filter(Boolean);
     return el('li', { class: 'todo m-' + (group.color || 'none') + (item.done ? ' done' : '') + (item.late ? ' late' : '') },
       el('button', { type: 'button', class: 'tick', role: 'checkbox', 'aria-checked': item.done ? 'true' : 'false', 'aria-label': t.text, onclick: toggle }, Fam.magnet(group.color, item.done ? 'done' : '')),
-      el(family ? 'button' : 'div', { type: family ? 'button' : null, class: 'todo-body', onclick: family ? function () { if (Fam.forms) Fam.forms.todo(t); } : toggle },
+      el(family ? 'button' : 'div', { type: family ? 'button' : null, class: 'todo-body', onclick: family ? function () { Fam.forms.todo(t); } : toggle },
         el('span', { class: 'todo-text', text: t.text }), notes.map(function (n) { return el('span', { class: 'todo-note', text: n }); })));
   }
   function drawTodos(st) {
@@ -155,7 +156,7 @@
 
   Fam.views = {
     draw: function (st) {
-      Fam.weather.draw(box('sky'), st.today);
+      Fam.weather.draw(box('sky'), st.today, st.info.role === 'family' ? el('button', { type: 'button', class: 'round gear', 'aria-label': 'Settings', onclick: function () { Fam.forms.settings(); } }, Fam.icon('gear')) : null);
       if (phone.matches) drawPhone(st);
       drawCalendar(st);
       drawTodos(st);
