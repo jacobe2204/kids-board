@@ -1,32 +1,28 @@
 {
- "updated": "Fri Dec 25, 3:34 PM",
- "updatedKey": "2026-12-25",
+ "updated": "Sat Dec 26, 5:34 AM",
+ "updatedKey": "2026-12-26",
  "forecast": [
   {
-   "date": "2026-12-25",
-   "high": 55,
-   "low": 25,
+   "date": "2026-12-26",
+   "high": 58,
+   "low": 32,
    "rain": 0,
    "type": "rain",
    "cond": "clear",
-   "gust": 25
+   "gust": 20
   },
   {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "high": 55,
-   "low": 42,
+   "low": 32,
    "rain": 0,
    "type": "rain",
    "cond": "clear",
-   "gust": 15
+   "gust": 10
   }
  ],
  "lunch": {},
  "facts": {
-  "2026-12-24": {
-   "title": "Oklahoma's state bird flies south for winter",
-   "text": "The scissor-tailed flycatcher is Oklahoma's state bird. Each fall it flies all the way to Mexico and Central America, then comes back in spring!"
-  },
   "2026-12-25": {
    "title": "Poinsettia's red parts are really leaves",
    "text": "Poinsettias first grew wild in Mexico. Their bright red parts are special leaves, and the real flowers are the tiny yellow buds in the middle!"
@@ -38,13 +34,13 @@
   "2026-12-27": {
    "title": "Sea otters hold hands while they sleep",
    "text": "Sea otters sometimes hold paws while they nap on the water. It keeps them from floating away from each other!"
+  },
+  "2026-12-28": {
+   "title": "Honeybees hug together to stay warm",
+   "text": "In winter, honeybees squeeze into a big ball inside their hive. They shiver their wing muscles to make heat and keep each other cozy!"
   }
  },
  "space": {
-  "2026-12-24": {
-   "title": "Astronauts circled the Moon on Christmas Eve",
-   "text": "On Christmas Eve in 1968, the Apollo 8 astronauts became the first people ever to fly around the Moon and see it up close!"
-  },
   "2026-12-25": {
    "title": "A comet's tail points away from the Sun",
    "text": "Comets are big balls of ice and dust. When one gets near the Sun, it grows a glowing tail that always points away from the Sun!"
@@ -56,6 +52,10 @@
   "2026-12-27": {
    "title": "Jupiter has a storm bigger than Earth",
    "text": "Jupiter's Great Red Spot is a giant swirling storm. It is wider than our whole planet and has been spinning for over 150 years!"
+  },
+  "2026-12-28": {
+   "title": "Earth is closest to the Sun in January",
+   "text": "Surprise! Earth gets closest to the Sun in early January. Our winter is cold because Earth's tilt makes sunlight hit us at a slant."
   }
  }
 }
