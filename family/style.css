@@ -1,0 +1,139 @@
+/* Family dashboard. Same family look as the kids' morning board: Fredoka lettering
+   and a sky-blue weather band. Each person has a magnet, a color with its own shape,
+   and those colors are used for people and nothing else. */
+
+@font-face {
+  font-family: Fredoka;
+  src: url(fonts/fredoka.woff2) format("woff2");
+  font-weight: 300 700;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --ground: #fff; --ink: #14202e; --soft: #556273; --line: #dde4ec; --wash: #f1f5f9; --today: #e6f1fd; --raise: #fff;
+  --go: #0b6bd0; --on-go: #fff; --bad: #c22f2f; --cloud: #b3c1d2; --sun: #f2a600; --moon: #7f90bd; --drop: #257de0;
+  --blue: #257de0; --blue-edge: #1f6cc4; --blue-tint: rgba(37, 125, 224, .14); --blue-tick: #fff;
+  --purple: #6a4ce2; --purple-edge: #5a3dd0; --purple-tint: rgba(106, 76, 226, .13); --purple-tick: #fff;
+  --red: #ec4647; --red-edge: #cf3334; --red-tint: rgba(236, 70, 71, .13); --red-tick: #fff;
+  --green: #008a17; --green-edge: #007413; --green-tint: rgba(0, 138, 23, .13); --green-tick: #fff;
+  --yellow: #f2a600; --yellow-edge: #ad7600; --yellow-tint: rgba(242, 166, 0, .18); --yellow-tick: #14202e;
+  --teal: #00b894; --teal-edge: #008f73; --teal-tint: rgba(0, 184, 148, .16); --teal-tick: #14202e;
+  --pink: #ee7fac; --pink-edge: #cf4a83; --pink-tint: rgba(238, 127, 172, .2); --pink-tick: #14202e;
+  --orange: #f47230; --orange-edge: #cf4f12; --orange-tint: rgba(244, 114, 48, .15); --orange-tick: #14202e;
+  --none: #8594a6; --none-edge: #66758a; --none-tint: rgba(102, 117, 138, .13); --none-tick: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    color-scheme: dark;
+    --ground: #0d121b; --ink: #eef2f7; --soft: #a3b0c0; --line: #253041; --wash: #151d29; --today: #14263e; --raise: #182231;
+    --go: #5fadff; --on-go: #0d121b; --bad: #ff8f8a; --cloud: #7f91a8; --sun: #ffd23f; --moon: #ffe9a8; --drop: #6fb4ff;
+    --blue: #338ced; --blue-edge: #338ced; --blue-tint: rgba(51, 140, 237, .24); --blue-tick: #0d121b;
+    --purple: #9887ef; --purple-edge: #9887ef; --purple-tint: rgba(152, 135, 239, .24); --purple-tick: #0d121b;
+    --red: #eb6263; --red-edge: #eb6263; --red-tint: rgba(235, 98, 99, .24); --red-tick: #0d121b;
+    --green: #0aac23; --green-edge: #0aac23; --green-tint: rgba(10, 172, 35, .22); --green-tick: #0d121b;
+    --yellow: #d28e05; --yellow-edge: #d28e05; --yellow-tint: rgba(210, 142, 5, .24); --yellow-tick: #0d121b;
+    --teal: #00a888; --teal-edge: #00a888; --teal-tint: rgba(0, 168, 136, .22); --teal-tick: #0d121b;
+    --pink: #e24d8b; --pink-edge: #e24d8b; --pink-tint: rgba(226, 77, 139, .24); --pink-tick: #0d121b;
+    --orange: #e76624; --orange-edge: #e76624; --orange-tint: rgba(231, 102, 36, .24); --orange-tick: #0d121b;
+    --none: #8b9bb0; --none-edge: #8b9bb0; --none-tint: rgba(139, 155, 176, .18); --none-tick: #0d121b;
+  }
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --ground: #0d121b; --ink: #eef2f7; --soft: #a3b0c0; --line: #253041; --wash: #151d29; --today: #14263e; --raise: #182231;
+  --go: #5fadff; --on-go: #0d121b; --bad: #ff8f8a; --cloud: #7f91a8; --sun: #ffd23f; --moon: #ffe9a8; --drop: #6fb4ff;
+  --blue: #338ced; --blue-edge: #338ced; --blue-tint: rgba(51, 140, 237, .24); --blue-tick: #0d121b;
+  --purple: #9887ef; --purple-edge: #9887ef; --purple-tint: rgba(152, 135, 239, .24); --purple-tick: #0d121b;
+  --red: #eb6263; --red-edge: #eb6263; --red-tint: rgba(235, 98, 99, .24); --red-tick: #0d121b;
+  --green: #0aac23; --green-edge: #0aac23; --green-tint: rgba(10, 172, 35, .22); --green-tick: #0d121b;
+  --yellow: #d28e05; --yellow-edge: #d28e05; --yellow-tint: rgba(210, 142, 5, .24); --yellow-tick: #0d121b;
+  --teal: #00a888; --teal-edge: #00a888; --teal-tint: rgba(0, 168, 136, .22); --teal-tick: #0d121b;
+  --pink: #e24d8b; --pink-edge: #e24d8b; --pink-tint: rgba(226, 77, 139, .24); --pink-tick: #0d121b;
+  --orange: #e76624; --orange-edge: #e76624; --orange-tint: rgba(231, 102, 36, .24); --orange-tick: #0d121b;
+  --none: #8b9bb0; --none-edge: #8b9bb0; --none-tint: rgba(139, 155, 176, .18); --none-tick: #0d121b;
+}
+
+.m-blue { --c: var(--blue); --edge: var(--blue-edge); --tint: var(--blue-tint); --tick: var(--blue-tick); }
+.m-purple { --c: var(--purple); --edge: var(--purple-edge); --tint: var(--purple-tint); --tick: var(--purple-tick); }
+.m-red { --c: var(--red); --edge: var(--red-edge); --tint: var(--red-tint); --tick: var(--red-tick); }
+.m-green { --c: var(--green); --edge: var(--green-edge); --tint: var(--green-tint); --tick: var(--green-tick); }
+.m-yellow { --c: var(--yellow); --edge: var(--yellow-edge); --tint: var(--yellow-tint); --tick: var(--yellow-tick); }
+.m-teal { --c: var(--teal); --edge: var(--teal-edge); --tint: var(--teal-tint); --tick: var(--teal-tick); }
+.m-pink { --c: var(--pink); --edge: var(--pink-edge); --tint: var(--pink-tint); --tick: var(--pink-tick); }
+.m-orange { --c: var(--orange); --edge: var(--orange-edge); --tint: var(--orange-tint); --tick: var(--orange-tick); }
+.m-none { --c: var(--none); --edge: var(--none-edge); --tint: var(--none-tint); --tick: var(--none-tick); }
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { font-size: 16px; height: 100%; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100%; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.35 Fredoka, "Avenir Next", "Trebuchet MS", system-ui, sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-weight: 600; line-height: 1.15; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+.soft { color: var(--soft); }
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+/* Person magnets */
+.mag { display: block; flex: none; width: 1.3em; height: 1.3em; overflow: visible; }
+.mag-body { fill: none; stroke: var(--edge); stroke-width: 2.1; stroke-linejoin: round; }
+.mag-tick { fill: none; stroke: var(--tick); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.mag.full .mag-body, .mag.done .mag-body { fill: var(--c); stroke-width: 1.5; }
+.mag.done .mag-tick { opacity: 1; }
+.ico { display: block; flex: none; width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Buttons and fields */
+.btn { min-height: 46px; padding: 8px 18px; border: 2px solid var(--line); border-radius: 23px; background: var(--raise); color: var(--ink); font-weight: 500; }
+.btn.main { border-color: var(--go); background: var(--go); color: var(--on-go); }
+.btn:disabled { opacity: .6; cursor: default; }
+label { font-weight: 500; }
+input[type=text], input[type=date], input[type=time], input[type=search], select, textarea { width: 100%; min-height: 48px; padding: 9px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--ground); color: var(--ink); font-size: 1.0625rem; -webkit-appearance: none; appearance: none; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
+.note-bad { color: var(--bad); font-weight: 500; }
+.note-bad:empty { display: none; }
+
+/* Person buttons */
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 15px 6px 11px; border: 2px solid var(--line); border-radius: 23px; background: var(--raise); color: var(--ink); font-weight: 500; cursor: pointer; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick .mag { width: 24px; height: 24px; }
+.pick.on { border-color: var(--ink); background: var(--wash); }
+.pick input:focus-visible ~ span { outline: 3px solid var(--go); outline-offset: 5px; border-radius: 6px; }
+
+/* The code box */
+.door { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: max(28px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom)); background: #0b74e0; color: #fff; }
+.door-box, .door-magnets { width: 100%; max-width: 30rem; margin: 0 auto; }
+.door-magnets { display: flex; align-items: flex-end; gap: 6px; }
+.door-magnets .mag { width: 34px; height: 34px; }
+.door-magnets .mag-body { stroke: #fff; stroke-width: 2; }
+.door-magnets .mag:nth-child(2n) { transform: translateY(-9px) rotate(9deg); }
+.door-magnets .mag:nth-child(3n) { transform: translateY(5px) rotate(-11deg); }
+.door-magnets .mag:nth-child(5n) { transform: translateY(-4px) rotate(14deg); }
+.door h1 { font-size: 2rem; }
+.door-box > * + *, .door form > * + * { margin-top: 14px; }
+.door form { display: flex; flex-direction: column; align-items: stretch; }
+.door form label:not(.pick) { margin-bottom: -8px; }
+.door input[type=text] { border-color: #fff; background: #fff; color: #14202e; }
+.door .btn { border-color: #fff; background: transparent; color: #fff; }
+.door .btn.main { background: #fff; color: #0a4f99; width: 100%; }
+.door .pick { border-color: transparent; background: #fff; color: #14202e; }
+.door .pick.on { border-color: #14202e; background: #fff; }
+.door .soft { color: #fff; }
+.door .note-bad { padding: 10px 14px; border-radius: 14px; background: #fff; color: #b32626; }
+.door :focus-visible { outline-color: #14202e; }
+.steps { counter-reset: step; display: grid; gap: 10px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 1.6em 1fr; font-size: 1.125rem; }
+.steps li::before { content: counter(step) "."; font-weight: 600; }
+
+/* Short messages, and the line that shows a broken script */
+.say { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 50; max-width: min(34rem, calc(100vw - 32px)); padding: 12px 20px; border-radius: 24px; background: var(--ink); color: var(--ground); font-weight: 500; transform: translate(-50%, 200%); visibility: hidden; transition: transform .25s, visibility .25s; }
+.say.on { transform: translate(-50%, 0); visibility: visible; }
+.oops { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 10px 16px; background: #b32626; color: #fff; font-size: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
