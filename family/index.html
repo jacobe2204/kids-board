@@ -20,11 +20,19 @@
 <script src="core.js?v=1" defer></script>
 <script src="kit.js?v=1" defer></script>
 <script src="link.js?v=1" defer></script>
+<script src="weather.js?v=1" defer></script>
+<script src="views.js?v=1" defer></script>
 <script src="app.js?v=1" defer></script>
 </head>
 <body>
 <main id="door" class="door" hidden></main>
-<div id="home" hidden></div>
+<div id="home" class="home" hidden>
+  <header id="sky" class="sky" aria-label="Weather and time"></header>
+  <nav id="people" class="people" aria-label="Show one person"></nav>
+  <section id="today" class="today" aria-label="Today"></section>
+  <section id="todos" class="todos" aria-label="To-dos"></section>
+  <section id="cal" class="cal" aria-label="Calendar"></section>
+</div>
 <p id="say" class="say" role="status"></p>
 <p id="oops" class="oops" hidden></p>
 <noscript><p class="oops">This page needs JavaScript turned on.</p></noscript>

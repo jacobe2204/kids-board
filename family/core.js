@@ -62,6 +62,11 @@
     if (b.midnight) return timeText(ev.at) + ' to midnight';
     return (a.half === b.half ? a.text : timeText(ev.at)) + ' to ' + timeText(ev.end);
   }
+  // Just the start, for narrow columns.
+  function startText(ev, key) {
+    var days = ev.allDay ? [] : eventDays(ev);
+    return days[0] === key ? timeText(ev.at) : spanText(ev, key);
+  }
   function dateText(key) { var p = key.split('-'); return MONTHS[p[1] - 1] + ' ' + (+p[2]); }
   function dayText(key, today) {
     if (key === today) return 'Today';
@@ -182,7 +187,7 @@
 
   var api = {
     DAY_NAMES: DAY_NAMES, dayKey: dayKey, addDays: addDays, dow: dow, weekOf: weekOf, monthGrid: monthGrid, monthWindow: monthWindow, nearWindow: nearWindow,
-    eventDays: eventDays, onDay: onDay, nextUp: nextUp, timeText: timeText, spanText: spanText, dateText: dateText, dayText: dayText,
+    eventDays: eventDays, onDay: onDay, nextUp: nextUp, timeText: timeText, spanText: spanText, startText: startText, dateText: dateText, dayText: dayText,
     todoState: todoState, sections: sections, daysText: daysText, makeSetup: makeSetup, readSetup: readSetup,
     skyOf: skyOf, readForecast: readForecast, isNight: isNight, csv: csv
   };

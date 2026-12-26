@@ -115,27 +115,115 @@
   };
 
   /* ---- Running ---- */
-  var info = null;
+  var PARTS = ['sky', 'people', 'today', 'todos', 'cal'];
+  var info = null;            // the last answer from the script
+  var far = null;             // events from a month someone paged to
+  var changes = 0, saving = 0; // so an older answer never undoes something just changed here
+  var at = { view: link.prefs().view || 'week', day: '', only: '' };
+
+  function deviceDay() { return C.dayKey(new Date()); }
+  // To-dos follow the family's own day, even on a phone that is away in another time zone.
+  function familyDay() {
+    try { return new Date().toLocaleDateString('en-CA', { timeZone: info.set.tz }); } catch (e) { return deviceDay(); }
+  }
+  function allEvents() {
+    var seen = {};
+    return info.events.concat(far ? far.events : []).filter(function (ev) {
+      var id = [ev.id, ev.at, ev.day, ev.title, ev.end].join('|');
+      return seen[id] ? false : (seen[id] = true);
+    });
+  }
+
+  Fam.redraw = function () {
+    if (!info || home.hidden) return;
+    Fam.views.draw({ info: info, view: at.view, day: at.day, only: at.only, today: deviceDay(), familyDay: familyDay(), now: Date.now(), events: allEvents() });
+  };
+  Fam.go = function (change) {
+    Object.assign(at, change);
+    if (change.view) link.prefs({ view: change.view });
+    Fam.redraw();
+    if (outOfReach()) loadFar();
+  };
+
+  // The days on screen, if they are not among the ones already here.
+  function outOfReach() {
+    var m = C.monthWindow(at.day), w = at.view === 'month' ? m : { from: at.day, to: C.addDays(at.day, at.view === 'week' ? 7 : 1) };
+    var inside = function (r) { return r && r.from <= w.from && r.to >= w.to; };
+    return inside(info) || inside(far) ? null : { from: m.from, to: w.to > m.to ? w.to : m.to };
+  }
+  function loadFar() {
+    var want = outOfReach();
+    if (!want) return Promise.resolve();
+    return link.call('sync', want).then(function (r) {
+      if (!r.events) return;
+      far = { from: want.from, to: want.to, events: r.events };
+      Fam.redraw();
+    }).catch(function (err) {
+      if (err.why === 'code') return lockOut(GONE);
+      Fam.say(err.message);
+    });
+  }
+
   function start() {
     if (!standalone) cleanAddress();
-    info = link.saved();
+    at.day = deviceDay();
+    take(link.saved());
     mode(info && info.role === 'wall' ? 'is-wall' : 'is-family');
+    Fam.redraw();
     Fam.refresh();
   }
+  function take(fresh) {
+    if (!fresh) return;
+    // When Google Calendar is down the script sends to-dos only. Keep the events from before.
+    if (!fresh.events) fresh = Object.assign({}, fresh, { events: info ? info.events : [], from: info ? info.from : '', to: info ? info.to : '' });
+    info = fresh;
+    Fam.weather.start(info.set.place);
+  }
+
+  var GONE = 'This device was disconnected. Paste a new setup link to use it again.';
   function lockOut(message) {
     link.forget();
-    info = null;
-    home.textContent = '';
+    info = far = null;
+    Fam.weather.stop();
+    PARTS.forEach(function (id) { document.getElementById(id).textContent = ''; });
     cleanAddress();
     askForCode(message);
   }
 
   Fam.refresh = function () {
-    return link.call('sync', C.nearWindow(C.dayKey(new Date()))).then(function (fresh) {
-      info = fresh;
-      link.keep(fresh);
+    var before = changes, want = C.nearWindow(deviceDay());
+    return link.call('sync', want).then(function (fresh) {
+      if (before !== changes || saving) return; // Something was changed here meanwhile. The next refresh will have it.
+      fresh.from = want.from;
+      fresh.to = want.to;
+      take(fresh);
+      link.keep(info);
+      mode(info.role === 'wall' ? 'is-wall' : 'is-family');
+      Fam.redraw();
     }).catch(function (err) {
-      if (err.why === 'code') lockOut('This device was disconnected. Paste a new setup link to use it again.');
+      if (err.why === 'code') lockOut(GONE);
+    });
+  };
+
+  /* ---- Checking something off shows at once. If saving fails, it goes back. ---- */
+  function patch(id, fields) {
+    info.todos.forEach(function (t) { if (t.id === id) Object.assign(t, fields); });
+    Fam.redraw();
+  }
+  Fam.check = function (todo, on) {
+    var id = todo.id, was = { done: todo.done, doneBy: todo.doneBy };
+    changes++;
+    saving++;
+    patch(id, { done: on ? familyDay() : '', doneBy: '' });
+    return link.call('todo.check', { id: id, on: on }).then(function (r) {
+      saving--;
+      patch(id, r.todo);
+      link.keep(info);
+    }).catch(function (err) {
+      saving--;
+      if (err.why === 'code') return lockOut(GONE);
+      patch(id, was);
+      Fam.say(err.message);
     });
   };
 

@@ -60,6 +60,10 @@ test('times read the way people say them', () => {
   assert.equal(C.spanText(timed(ms(2026, 12, 28, 9), ms(2026, 12, 28, 9)), '2026-12-28'), '9 AM');
   assert.equal(C.spanText(timed(ms(2026, 12, 28, 21), ms(2026, 12, 29, 0)), '2026-12-28'), '9 PM to midnight');
   assert.equal(C.spanText(whole('2026-12-28', '2026-12-28'), '2026-12-28'), 'All day');
+  assert.equal(C.startText(e, '2026-12-28'), '3 PM');
+  assert.equal(C.startText(night, '2026-12-28'), '10 PM');
+  assert.equal(C.startText(night, '2026-12-29'), 'All day');
+  assert.equal(C.startText(night, '2026-12-30'), 'Until 1 AM');
   assert.equal(C.dayText('2026-12-28', '2026-12-28'), 'Today');
   assert.equal(C.dayText('2026-12-29', '2026-12-28'), 'Tomorrow');
   assert.equal(C.dayText('2026-12-31', '2026-12-28'), 'Thu, Dec 31');
