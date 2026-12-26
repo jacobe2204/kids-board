@@ -85,7 +85,7 @@
             el('p', { class: 'nums' }, el('span', { text: 'Feels like ' + now.feels + '°' }), d ? [el('span', { text: 'High ' + d.hi + '°' }), el('span', { text: 'Low ' + d.lo + '°' }), el('span', { text: 'Rain ' + d.rain + '%' })] : null,
               el('span', { text: 'Wind ' + now.wind + ' mph' })),
             Date.now() - at > 2 * 3600000 ? el('p', { class: 'old', text: 'Weather from ' + C.timeText(at) }) : null)));
-        kids.push(el('ol', { class: 'hours', 'aria-label': 'Coming hours' }, sky.hours.slice(1, 13).map(function (h) {
+        kids.push(el('ol', { class: 'hours', 'aria-label': 'Coming hours', 'data-scroll': 'hours' }, sky.hours.slice(1, 13).map(function (h) {
           return el('li', null, el('span', { class: 'hr', text: hourText(h.hour) }), picture(C.skyOf(h.code, h.isDay).icon), el('b', { text: h.temp + '°' }), el('span', { class: 'wet', text: h.rain >= 20 ? h.rain + '%' : '' }));
         })));
       } else if (!place || failed) {

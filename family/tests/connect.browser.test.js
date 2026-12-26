@@ -77,6 +77,73 @@ test('a setup link connects by itself, for a phone and for a wall screen', async
   }
 });
 
+test('if the script cannot be reached during setup, it says what to check', async (t) => {
+  const stage = await openStage({ unclaimed: true });
+  t.after(() => stage.close());
+  const page = await stage.page();
+  assert.match(await page.locator('#door').innerText(), /Google script/); // the owner is told what to paste first
+  stage.world.script = false;
+  await page.getByRole('textbox', { name: 'Family code' }).fill(EXEC);
+  await page.getByRole('button', { name: 'Connect' }).click();
+  await page.getByText('"Who has access" is set to Anyone').waitFor();
+  stage.world.script = true;
+  await page.getByRole('button', { name: 'Connect' }).click();
+  await page.getByRole('heading', { name: 'Who uses this device?' }).waitFor();
+});
+
+test('when answers get lost during setup, pressing Connect again still works', async (t) => {
+  const stage = await openStage({ unclaimed: true });
+  t.after(() => stage.close());
+  const page = await stage.page();
+  await page.getByRole('textbox', { name: 'Family code' }).fill(EXEC);
+  for (const lost of ['claim', 'sync']) {
+    stage.world.lose = lost;
+    await page.getByRole('button', { name: 'Connect' }).click();
+    await page.getByText(/^Can't reach/).waitFor();
+    assert.equal(stage.world.lose, '', lost + ' did reach the script');
+  }
+  await page.getByRole('button', { name: 'Connect' }).click();
+  await page.getByRole('heading', { name: 'Who uses this device?' }).waitFor();
+  assert.equal([...stage.script.props.keys()].filter((k) => k.startsWith('d:')).length, 1); // no leftovers
+});
+
+test('a connected device with nothing saved yet says so and keeps trying', async (t) => {
+  const stage = await openStage();
+  t.after(() => stage.close());
+  const page = await stage.page({ url: stage.link('wall'), init: () => Object.defineProperty(navigator, 'standalone', { value: true }) });
+  await page.waitForSelector('body.is-wall');
+  await page.evaluate(() => localStorage.removeItem('famdash.info'));
+  stage.world.script = false;
+  await page.reload();
+  await page.getByText("Can't reach your family's Google script").waitFor();
+  stage.world.script = true;
+  await stage.setNow(at('2026-12-28', 9, 1));
+  await page.evaluate(() => Fam.tick());
+  await page.locator('#cal .col').first().waitFor();
+  assert.deepEqual(page.problems, []);
+});
+
+test('an answer that arrives after a device was cut off saves nothing', async (t) => {
+  const stage = await openStage({ events: [{ id: 'a@g', title: 'Sam recital', start: at('2026-12-28', 18), end: at('2026-12-28', 19) }] });
+  t.after(() => stage.close());
+  const link = stage.link('family');
+  const page = await stage.page({ url: link, init: () => Object.defineProperty(navigator, 'standalone', { value: true }) });
+  await page.waitForSelector('body.is-family');
+  stage.ask('todo.add', { text: 'Slow one', for: ['sam'] });
+  await page.evaluate(() => Fam.refresh());
+  stage.world.delay = 900;
+  await page.getByRole('checkbox', { name: 'Slow one' }).click(); // still on its way back when...
+  await page.waitForTimeout(100);
+  stage.world.delay = 0;
+  stage.ask('device.remove', { id: link.split('~')[1].split('.')[0] });
+  await page.evaluate(() => Fam.refresh());
+  await page.getByRole('textbox', { name: 'Family code' }).waitFor();
+  await page.waitForTimeout(1200);
+  assert.equal(/recital|Slow one|Alex/.test(await stored(page)), false);
+  assert.equal(await page.locator('#oops').isVisible(), false);
+  assert.deepEqual(page.problems, []);
+});
+
 test('a code that is wrong says so in plain words and stays on the code box', async (t) => {
   const stage = await openStage();
   t.after(() => stage.close());

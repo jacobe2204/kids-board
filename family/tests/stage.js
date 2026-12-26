@@ -58,7 +58,7 @@ function forecast(now) {
 
 async function openStage(options) {
   const opt = Object.assign({ now: at('2026-12-28', 9), events: [], family: FAMILY }, options);
-  const world = { now: opt.now, script: true, weather: true, delay: 0, log: [], files: {} };
+  const world = { now: opt.now, site: true, script: true, lose: '', weather: true, delay: 0, log: [], files: {} };
   const script = makeScript({
     now: () => world.now, firstRun: opt.family,
     calendars: [{ id: 'me@x', name: 'me@x', primary: true }, { id: 'fam@x', name: 'Sample Family', events: opt.events }]
@@ -78,6 +78,7 @@ async function openStage(options) {
       const open = { 'access-control-allow-origin': '*' };
       const send = (code, headers, text) => { res.writeHead(code, headers); res.end(text); };
       if (host === 'board.test') {
+        if (!world.site) return req.socket.destroy();
         const rel = url.pathname.replace('/kids-board/family/', '') || 'index.html';
         if (rel in world.files) return send(200, { 'content-type': TYPES[path.extname(rel)] }, world.files[rel]);
         const file = path.join(root, rel);
@@ -90,6 +91,10 @@ async function openStage(options) {
         if (req.method !== 'POST') return send(405, {}, ''); // Google answers no cross-site permission questions.
         const id = 'r' + answers.size;
         answers.set(id, script.postRaw(body));
+        if (world.lose === JSON.parse(body).do) { // done, but the answer never arrives
+          world.lose = '';
+          return send(500, { 'content-type': 'text/html' }, '<html>Sorry, unable to open the file at this time.</html>');
+        }
         return setTimeout(() => send(302, Object.assign({ location: 'https://script.googleusercontent.com/macros/echo?user_content_key=' + id }, open), ''), world.delay);
       }
       if (host === 'script.googleusercontent.com') return send(200, Object.assign({ 'content-type': 'application/json; charset=utf-8' }, open), answers.get(url.searchParams.get('user_content_key')));
@@ -112,6 +117,7 @@ async function openStage(options) {
   // A family code made the way the owner would: the first device, then more from it.
   const first = script.post({ v: 1, do: 'claim', name: 'Test bench' });
   const ask = (action, args) => script.post(Object.assign({ v: 1, code: first.code, do: action }, args));
+  ask('sync', { from: '2026-12-28', to: '2026-12-29' });
   if (opt.unclaimed) [...script.props.keys()].filter((k) => k.startsWith('d:')).forEach((k) => script.props.delete(k));
   world.log.length = 0;
 
@@ -128,7 +134,7 @@ async function openStage(options) {
       if (p.init) await page.addInitScript(p.init);
       page.problems = [];
       page.on('pageerror', (e) => page.problems.push(String(e)));
-      page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text()) && !(!world.script && /blocked by CORS policy/.test(m.text()))) page.problems.push(m.text()); });
+      page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text()) && !/blocked by CORS policy/.test(m.text())) page.problems.push(m.text()); });
       await page.goto(p.url);
       return page;
     },

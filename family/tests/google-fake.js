@@ -66,7 +66,9 @@ function makeScript(options) {
       setTitle: (t) => { check(); e.title = t; },
       setLocation: (t) => { check(); e.where = t; },
       setTime: (a, b) => { check(); delete e.from; delete e.to; e.start = a.getTime(); e.end = b.getTime(); },
-      setAllDayDates: (a, b) => { check(); delete e.start; delete e.end; e.from = format(a, scriptTz, 'yyyy-MM-dd'); e.to = format(b, scriptTz, 'yyyy-MM-dd'); },
+      setAllDayDate: (a) => { check(); delete e.start; delete e.end; e.from = format(a, scriptTz, 'yyyy-MM-dd'); e.to = format(new Date(a.getTime() + 864e5), scriptTz, 'yyyy-MM-dd'); },
+      // Google's page does not say whether this end date counts, so tests try both.
+      setAllDayDates: (a, b) => { check(); delete e.start; delete e.end; e.from = format(a, scriptTz, 'yyyy-MM-dd'); e.to = format(new Date(b.getTime() + (opt.endCounts ? 864e5 : 0)), scriptTz, 'yyyy-MM-dd'); },
       deleteEvent: () => { check(); cal.events.splice(cal.events.indexOf(e), 1); }
     };
   };
@@ -84,6 +86,11 @@ function makeScript(options) {
         const t = e.from ? midnight(e.to, cal.tz) : e.end;
         return s < b.getTime() && t > a.getTime();
       }).map((e) => event(cal, e));
+    },
+    getEventById: (id) => {
+      if (cal.broken) throw new Error('Service error: Calendar');
+      const e = cal.events.find((x) => x.id === id);
+      return e ? event(cal, e) : null;
     },
     createEvent: (title, a, b, o) => {
       if (cal.broken) throw new Error('Service error: Calendar');
@@ -157,9 +164,10 @@ function makeScript(options) {
   const built = new Function(...names, source + '\nreturn {doPost: doPost, doGet: doGet, allowOneMoreDevice: allowOneMoreDevice, checkUp: checkUp};')(...names.map((n) => google[n]));
 
   const postRaw = (text) => {
+    const held = locks.held;
     const out = built.doPost({ postData: { contents: text, type: 'text/plain' } });
     if (out.mime !== 'application/json') throw new Error('Reply was not JSON');
-    if (locks.held) throw new Error('A lock was left on');
+    if (locks.held !== held) throw new Error('A lock was left on');
     return out.text;
   };
   return {

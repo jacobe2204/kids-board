@@ -18,6 +18,13 @@ test('days add up across clock changes and the new year', () => {
   assert.equal(C.dayKey(new Date(2027, 2, 14, 23, 59)), '2027-03-14');
 });
 
+test('the day in another time zone is spelled the same in every browser', () => {
+  const late = new Date(Date.UTC(2026, 11, 29, 5, 30)); // 11:30 PM on the 28th in Chicago
+  assert.equal(C.dayIn('America/Chicago', late), '2026-12-28');
+  assert.equal(C.dayIn('America/New_York', late), '2026-12-29');
+  assert.equal(C.dayIn('Not/AZone', new Date(2026, 0, 5)), '2026-01-05'); // falls back to this device
+});
+
 test('weeks start on Sunday, months fill six weeks', () => {
   assert.deepEqual(C.weekOf('2026-12-31'), ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
   assert.equal(C.weekOf('2026-12-27')[0], '2026-12-27');
@@ -91,12 +98,12 @@ test('a repeating to-do shows on its days and starts fresh each time', () => {
   assert.equal(C.daysText('135'), 'Mon, Wed, Fri');
 });
 
-test('to-dos are grouped by person then list, open ones first', () => {
+test('to-dos are grouped by person then list, in an order that ticking never changes', () => {
   const set = { people: [{ id: 'sam', name: 'Sam', color: 'orange' }, { id: 'ann', name: 'Ann', color: 'pink' }], lists: [{ id: 'list-family', name: 'Family' }] };
   const list = [todo({ id: '1', text: 'done', done: '2026-12-28' }), todo({ id: '2', text: 'no date' }), todo({ id: '3', text: 'later', due: '2027-01-05' }), todo({ id: '4', text: 'late', due: '2026-12-20' }), todo({ id: '5', text: 'moved away', for: 'gone-person' })];
   const s = C.sections(set, list, '2026-12-28');
   assert.deepEqual(s.map((x) => [x.id, x.kind, x.left]), [['sam', 'person', 3], ['ann', 'person', 0], ['list-family', 'list', 1]]);
-  assert.deepEqual(s[0].items.map((i) => i.todo.text), ['late', 'later', 'no date', 'done']);
+  assert.deepEqual(s[0].items.map((i) => i.todo.text), ['late', 'later', 'done', 'no date']);
   assert.equal(s[2].items[0].todo.text, 'moved away');
 });
 
@@ -112,6 +119,8 @@ test('setup links, bare codes and script addresses are all understood', () => {
   assert.deepEqual(C.readSetup(APP + '~' + CODE), { app: APP, code: CODE });
   assert.deepEqual(C.readSetup('https://script.google.com/macros/s/' + APP + '/exec'), { app: APP, code: null });
   assert.deepEqual(C.readSetup('https://script.google.com/a/macros/example.test/s/' + APP + '/exec?x=1'), { app: APP, code: null });
+  assert.deepEqual(C.readSetup('https://script.google.com/macros/u/1/s/' + APP + '/exec'), { app: APP, code: null }); // two Google accounts signed in
+  assert.deepEqual(C.readSetup(' ' + APP + ' '), { app: APP, code: null }); // Google's "Deployment ID", which has its own Copy button
   ['', 'hello', 'https://script.google.com/macros/s/' + APP + '/dev', 'https://evil.test/macros/s/' + APP + '/exec', '#c=', APP + '~', '~' + CODE, APP + '~nope', '#today', null, undefined]
     .forEach((t) => assert.equal(C.readSetup(t), null, String(t)));
 });

@@ -36,7 +36,7 @@
     var go = el('button', { type: 'submit', class: 'btn main', text: 'Connect' });
     showDoor([
       el('h1', { text: 'Enter your family code' }),
-      el('p', { text: 'Paste the setup link or code for this device.' }),
+      el('p', { text: 'Paste the setup link or code for this device. Setting up the very first one? Paste the web address of your Google script.' }),
       el('form', {
         onsubmit: function (e) {
           e.preventDefault();
@@ -140,13 +140,12 @@
   var changes = 0, saving = 0; // so an older answer never undoes something just changed here
   var at = { view: link.prefs().view || 'week', day: '', today: '', only: '' };
   var lastOk = 0, asked = 0, turns = 0, missed = false; // when the script last answered, and was last asked
-  var touched = Date.now(), wokeAt = 0, drawnAt = '', loadedAt = Date.now(), versionAt = Date.now();
+  var waiting = false;        // connected, but nothing to show yet
+  var touched = 0, wokeAt = 0, drawnAt = '', loadedAt = Date.now(), versionAt = Date.now();
 
   function deviceDay() { return C.dayKey(new Date()); }
   // To-dos follow the family's own day, even on a phone that is away in another time zone.
-  function familyDay() {
-    try { return new Date().toLocaleDateString('en-CA', { timeZone: info.set.tz }); } catch (e) { return deviceDay(); }
-  }
+  function familyDay() { return C.dayIn(info.set.tz, new Date()); }
   function allEvents() {
     var seen = {};
     return info.events.concat(far ? far.events : []).filter(function (ev) {
@@ -154,6 +153,10 @@
       return seen[id] ? false : (seen[id] = true);
     });
   }
+
+  // Trouble with the internet or the script comes with a reason. Anything else is a mistake in
+  // this page, so it goes to the red line at the bottom instead of being called a bad connection.
+  function broke(err) { window.onerror(String(err), '', 0, 0, err); }
 
   Fam.info = function () { return info; };
   Fam.only = function () { return at.only; };
@@ -164,6 +167,7 @@
     return link.call(action, args).then(function (r) {
       saving--;
       changes++;
+      if (!info) return r; // this device was disconnected in the meantime
       if (apply) apply(r, info);
       link.keep(info);
       Fam.redraw();
@@ -201,11 +205,12 @@
     var want = outOfReach(again);
     if (!want) return Promise.resolve();
     return link.call('sync', want).then(function (r) {
-      if (!r.events) return;
+      if (!info || !r.events) return;
       far = { from: want.from, to: want.to, events: r.events };
       Fam.redraw();
     }).catch(function (err) {
       if (err.why === 'code') return lockOut(GONE);
+      if (!err.why) return broke(err);
       if (!again) Fam.say(err.message);
     });
   }
@@ -216,9 +221,18 @@
     var saved = link.saved();
     if (saved) lastOk = saved.at || 0;
     take(saved);
-    mode(info && info.role === 'wall' ? 'is-wall' : 'is-family');
+    if (info) showHome(); else showWaiting('This takes a few seconds.');
     Fam.redraw();
+    drawNight();
     Fam.refresh();
+  }
+  function showHome() {
+    waiting = false;
+    mode(info.role === 'wall' ? 'is-wall' : 'is-family');
+  }
+  function showWaiting(text) {
+    waiting = true;
+    showDoor([el('h1', { text: 'Connecting' }), el('p', { role: 'status', text: text })]);
   }
   function take(fresh) {
     if (!fresh) return;
@@ -232,6 +246,7 @@
   function lockOut(message) {
     link.forget();
     info = far = null;
+    waiting = false;
     Fam.weather.stop();
     document.getElementById('night').hidden = document.getElementById('stale').hidden = true;
     [].forEach.call(document.querySelectorAll('dialog'), function (d) { d.remove(); });
@@ -244,6 +259,7 @@
     var before = changes, turn = ++turns, want = C.nearWindow(deviceDay());
     asked = Date.now();
     return link.call('sync', want).then(function (fresh) {
+      if (!link.state()) return; // this device was disconnected in the meantime
       lastOk = Date.now();
       missed = false;
       // An answer that is older than something changed here, or than a newer request, is out of date.
@@ -253,13 +269,15 @@
       var was = JSON.stringify([info && info.todos, info && info.events, info && info.set]);
       take(fresh);
       link.keep(info);
-      mode(info.role === 'wall' ? 'is-wall' : 'is-family');
+      showHome();
       if (was !== JSON.stringify([info.todos, info.events, info.set])) Fam.redraw();
       showStale();
       return loadFar(true);
     }).catch(function (err) {
       if (err.why === 'code') return lockOut(GONE);
+      if (!err.why) return broke(err);
       missed = true;
+      if (waiting) showWaiting((err.why === 'offline' ? "Can't reach your family's Google script right now. Check the internet." : err.message) + ' This page keeps trying by itself.');
       showStale();
     });
   };
@@ -286,12 +304,13 @@
   });
 
   Fam.tick = function () {
-    if (!info || document.hidden) return;
+    if (document.hidden) return;
+    if (waiting && Date.now() - asked >= 20000) Fam.refresh();
+    if (!info) return;
     var today = deviceDay();
     if (at.today !== today && at.day === at.today) at.day = today; // a new day has begun
     at.today = today;
     if (wall() && idle() > 4 * 60000 && !Fam.busy()) { at.day = today; at.only = ''; }
-    if (outOfReach()) loadFar(true);
     drawNight();
     var look = [new Date().getHours(), new Date().getMinutes(), at.day, at.only].join();
     if (look !== drawnAt && idle() > 3000) { // never swap a button out from under a finger
@@ -301,8 +320,13 @@
     showStale();
     if (Date.now() - asked >= 60000) Fam.refresh();
     if (Date.now() - versionAt > 3600000) Fam.checkVersion();
-    if (wall() && new Date().getHours() === 3 && Date.now() - loadedAt > 2 * 3600000 && idle() > 180000) location.reload();
+    if (wall() && new Date().getHours() === 3 && Date.now() - loadedAt > 2 * 3600000 && idle() > 180000) freshStart();
   };
+  // Once a night a wall screen starts over, so nothing builds up over months of running. It first
+  // makes sure the page can be reached. Without internet it would sit on an error until morning.
+  function freshStart() {
+    fetch('version.json', { cache: 'no-store' }).then(function (r) { if (r.ok) location.reload(); }).catch(function () { /* the next try is in a few seconds */ });
+  }
 
   // When a new version is published, an unused screen reloads itself. It tries once per version.
   Fam.checkVersion = function () {
@@ -318,8 +342,8 @@
 
   ['pointerdown', 'keydown'].forEach(function (name) { document.addEventListener(name, function () { touched = Date.now(); }, true); });
   function wake() {
-    if (document.hidden || !info) return;
-    if (Date.now() - asked >= 20000) Fam.refresh();
+    if (document.hidden) return;
+    if (info && Date.now() - asked >= 20000) Fam.refresh();
     Fam.tick();
   }
   document.addEventListener('visibilitychange', wake);
@@ -328,6 +352,7 @@
 
   /* ---- Checking something off shows at once. If saving fails, it goes back. ---- */
   function patch(id, fields) {
+    if (!info) return; // this device was disconnected in the meantime
     info.todos.forEach(function (t) { if (t.id === id) Object.assign(t, fields); });
     Fam.redraw();
   }
@@ -339,8 +364,8 @@
     return link.call('todo.check', { id: id, on: on }).then(function (r) {
       saving--;
       patch(id, r.todo);
-      link.keep(info);
-    }).catch(function (err) {
+      if (info) link.keep(info);
+    }, function (err) {
       saving--;
       if (err.why === 'code') return lockOut(GONE);
       patch(id, was);

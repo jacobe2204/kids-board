@@ -1,6 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
 const { openStage, at } = require('./stage.js');
 
 const SIZES = { iPhone: [390, 844], 'iPad across': [1024, 768], 'iPad upright': [768, 1024], Mac: [1440, 900] };
@@ -141,6 +143,69 @@ test('checking something off shows at once and reaches the script', async (t) =>
   await box.click();
   await page.waitForTimeout(1200);
   assert.equal(stage.ask('todo.all', {}).todos.find((x) => x.text === 'Feed the cat').done, '');
+});
+
+test('a phone held sideways keeps the phone layout', async (t) => {
+  const { page } = await open(t, {}, { width: 844, height: 390 });
+  for (const css of ['#people', '#today', '#bar']) assert.equal(await page.locator(css).isVisible(), true, css);
+  const day = await page.locator('#cal .col').first().boundingBox();
+  assert.ok(day.width > 700, 'one day per row');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.setViewportSize({ width: 390, height: 844 }); // turning it changes nothing else
+  assert.equal(await page.locator('#people').isVisible(), true);
+});
+
+test('a ticked to-do stays where it was, so a second tap never hits its neighbor', async (t) => {
+  const { page } = await open(t);
+  const order = () => texts(page, '#todos .group[data-for="sam"] .todo-text');
+  const before = await order();
+  await page.getByRole('checkbox', { name: before[0] }).click();
+  assert.deepEqual(await order(), before);
+  await page.waitForTimeout(500);
+  assert.deepEqual(await order(), before);
+});
+
+test('the minute-by-minute redraw keeps scrolling and keyboard focus where they were', async (t) => {
+  const { page, stage } = await open(t, {}, { width: 390, height: 844 });
+  await page.locator('#sky .hours').evaluate((n) => { n.scrollLeft = 150; });
+  await page.locator('#people .inside').evaluate((n) => { n.scrollLeft = 60; });
+  await page.getByRole('checkbox', { name: 'Feed the cat' }).focus();
+  await stage.setNow(at('2026-12-28', 9, 1));
+  await page.evaluate(() => Fam.tick());
+  assert.equal(await page.locator('#sky .hours').evaluate((n) => n.scrollLeft), 150);
+  assert.equal(await page.locator('#people .inside').evaluate((n) => n.scrollLeft), 60);
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Feed the cat');
+});
+
+test('a slow answer is waited for, not asked for again and again', async (t) => {
+  const { page, stage } = await open(t);
+  await page.getByRole('radio', { name: 'Month' }).check();
+  stage.world.delay = 4000;
+  const before = stage.calls().length;
+  await page.getByRole('button', { name: 'Later' }).click();
+  for (const wait of [10, 20, 30]) {
+    await stage.setNow(at('2026-12-28', 9) + wait * 1000);
+    await page.evaluate(() => Fam.tick());
+  }
+  await page.waitForTimeout(300);
+  assert.equal(stage.calls().length, before + 1);
+});
+
+test('a broken page says what broke instead of blaming the internet', async (t) => {
+  const { page, stage } = await open(t);
+  const views = fs.readFileSync(path.join(__dirname, '..', 'views.js'), 'utf8');
+  stage.world.files['views.js'] = views + "\nPromise.reject(new TypeError('lost promise'));";
+  await page.reload();
+  await page.getByText(/lost promise \(views\.js, line \d+:\d+\)/).waitFor();
+  stage.world.files['views.js'] = views + "\n(function () { var draw = Fam.views.draw; Fam.views.draw = function (st) { if (st.info.todos.some(function (t) { return t.text === 'New thing'; })) throw new TypeError('made-up failure'); draw(st); }; })();";
+  await page.reload();
+  await page.locator('#cal .ev').first().waitFor();
+  assert.equal(await page.locator('#oops').isVisible(), false);
+  stage.ask('todo.add', { text: 'New thing', for: ['sam'] });
+  await page.evaluate(() => Fam.refresh());
+  await page.waitForTimeout(100);
+  assert.match(await page.locator('#oops').innerText(), /made-up failure \(views\.js, line \d+:\d+\)/);
+  assert.equal(await page.locator('#stale').isVisible(), false);
 });
 
 test('if saving fails the tick comes back off and says why', async (t) => {

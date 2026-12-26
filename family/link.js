@@ -64,20 +64,30 @@
         return Promise.reject(problem('junk', /\/dev\b/.test(text) ? "That's the test address. Use the one that ends in /exec."
           : "That doesn't look like a family code. Copy the whole link or code and paste it again."));
       }
-      var first = !setup.code;
-      var got = first ? ask(setup.app, { v: 1, 'do': 'claim', name: name }).then(function (r) {
-        // This code is only handed out once, so keep it before anything else can go wrong.
-        write(LINK, { app: setup.app, code: r.code });
-        return r.code;
-      }) : Promise.resolve(setup.code);
-      return got.then(function (code) {
-        var today = C.dayKey(new Date());
-        return ask(setup.app, Object.assign({ v: 1, code: code, 'do': 'sync' }, C.nearWindow(today))).then(function (info) {
+      var first = !setup.code, kept = read(LINK);
+      var enter = function (code) {
+        return ask(setup.app, Object.assign({ v: 1, code: code, 'do': 'sync' }, C.nearWindow(C.dayKey(new Date())))).then(function (info) {
           write(LINK, { app: setup.app, code: code });
           Fam.link.keep(info);
           return { first: first, info: info };
         });
-      });
+      };
+      var claim = function () {
+        return ask(setup.app, { v: 1, 'do': 'claim', name: name }).then(function (r) {
+          // This code is only handed out once, so keep it before anything else can go wrong.
+          write(LINK, { app: setup.app, code: r.code });
+          return enter(r.code);
+        }, function (err) {
+          // Google does not tell a web page why it was turned away, so name the likely reasons.
+          throw err.why !== 'offline' ? err : problem('offline', 'Can\'t reach that Google script. If the internet is fine, open the script and look at its Deploy window: "Who has access" is set to Anyone, and you allowed it to use your calendar.');
+        });
+      };
+      if (!first) return enter(setup.code);
+      // An earlier try may have received its code and then lost the next answer. That code still works.
+      return kept && kept.app === setup.app ? enter(kept.code).catch(function (err) {
+        if (err.why !== 'code') throw err;
+        return claim();
+      }) : claim();
     },
     setupLink: function (code) {
       var link = read(LINK);

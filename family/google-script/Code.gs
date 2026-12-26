@@ -118,22 +118,34 @@ function answer_(req) {
 /* Codes and devices                                                  */
 /* ------------------------------------------------------------------ */
 
+// The first device counts as connected once it has also asked for its information (see saveMe_).
+// Until then it may ask again, in case Google's answer got lost on the way.
 function claim_(req) {
   return locked_(function () {
     var props = store_().getProperties();
-    var taken = withPrefix_(props, 'd:').some(function (d) { return d.role === 'family'; });
+    var taken = withPrefix_(props, 'd:').some(function (d) { return d.role === 'family' && d.seen; });
     if (taken && props.open !== 'yes') fail_('claimed', 'This dashboard already has its first device. Ask for a setup link from Settings > Devices on that one.');
-    config_(props);
-    var made = newDevice_(clip_(req.name, 40) || 'First device', 'family', '');
-    store_().deleteProperty('open');
-    return { code: made.code };
+    try {
+      config_(props);
+    } catch (err) {
+      if (!err || err.why !== 'google') throw err;
+      fail_('google', 'Google has not let the script see your calendar yet. In the script editor, choose checkUp in the menu at the top, press Run, and allow everything it asks for. Then press Connect again.');
+    }
+    Object.keys(props).forEach(function (k) {
+      if (k.indexOf('d:') !== 0) return;
+      var d = JSON.parse(props[k]);
+      if (d.first && !d.seen) store_().deleteProperty(k);
+    });
+    return { code: newDevice_(clip_(req.name, 40) || 'First device', 'family', '', true).code };
   });
 }
 
-function newDevice_(name, role, me) {
+function newDevice_(name, role, me, first) {
   var id = Utilities.getUuid().replace(/-/g, '').slice(0, 8);
   var secret = hash_(Utilities.getUuid() + Utilities.getUuid());
-  save_('d:' + id, { name: name, role: role, me: me, hash: hash_(secret), added: Date.now(), seen: '' });
+  var d = { name: name, role: role, me: me, hash: hash_(secret), added: Date.now(), seen: '' };
+  if (first) d.first = true;
+  save_('d:' + id, d);
   return { id: id, code: id + '.' + secret };
 }
 
@@ -178,7 +190,12 @@ function removeDevice_(req, me) {
 // A device that was removed a moment ago must not write itself back in.
 function saveMe_(me) {
   locked_(function () {
-    if (store_().getProperty('d:' + me.id)) save_('d:' + me.id, me.record);
+    if (!store_().getProperty('d:' + me.id)) return;
+    if (me.record.first && me.record.seen) { // The first device is connected, so that door closes.
+      delete me.record.first;
+      store_().deleteProperty('open');
+    }
+    save_('d:' + me.id, me.record);
   });
 }
 
@@ -281,9 +298,11 @@ function editTodo_(req, me) {
 }
 
 function removeTodo_(req) {
-  readTodo_(req.id);
-  store_().deleteProperty('t:' + req.id);
-  return {};
+  return locked_(function () {
+    readTodo_(req.id);
+    store_().deleteProperty('t:' + req.id);
+    return {};
+  });
 }
 
 function changeTodo_(req, me, change) {
@@ -423,13 +442,22 @@ function addEvent_(req, me) {
 function editEvent_(req, me) {
   var what = eventFields_(req);
   return changeCalendar_(me, function () {
-    var ev = findEvent_(req, me);
+    var ev = findEvent_(req, me), cal = CalendarApp.getCalendarById(req.cal);
     if (ev.getTitle() !== what.title) ev.setTitle(what.title);
     if ((ev.getLocation() || '') !== what.where) ev.setLocation(what.where);
-    if (what.allDay) ev.setAllDayDates(plainDate_(what.day), plainDate_(addDays_(what.last, 1)));
+    if (what.allDay) setDays_(cal, ev, what.day, what.last);
     else ev.setTime(new Date(what.start), new Date(what.end));
-    return readEvent_(ev, req.cal);
+    return readEvent_(cal.getEventById(req.id) || ev, req.cal);
   });
+}
+
+// Google's guide does not say whether the second date below still belongs to the event.
+// So this looks at what was really saved, and takes the extra day off if there is one.
+function setDays_(cal, ev, day, last) {
+  if (day === last) return ev.setAllDayDate(plainDate_(day));
+  ev.setAllDayDates(plainDate_(day), plainDate_(addDays_(last, 1)));
+  var end = (cal.getEventById(ev.getId()) || ev).getAllDayEndDate();
+  if (dayOf_(end, Session.getScriptTimeZone()) === addDays_(last, 2)) ev.setAllDayDates(plainDate_(day), plainDate_(last));
 }
 
 function removeEvent_(req, me) {
@@ -445,13 +473,14 @@ function markEvent_(req, me) {
   var change = {};
   if (req.who !== undefined) change.who = req.who === null ? null : (Array.isArray(req.who) ? req.who.filter(function (id) { return personId_(me.cfg, id); }) : null);
   if (req.hide !== undefined) change.hide = req.hide === null ? null : !!req.hide;
-  setMark_(me, req.id, change);
+  locked_(function () { setMark_(me, req.id, change); });
   return {};
 }
 
+// Only call this inside locked_, so nobody else's choice for the same event gets lost.
 function setMark_(me, id, change) {
   var key = 'm:' + id;
-  var mark = has_(me.props, key) ? JSON.parse(me.props[key]) : {};
+  var mark = JSON.parse(store_().getProperty(key) || '{}');
   Object.keys(change).forEach(function (k) {
     if (change[k] === null) delete mark[k];
     else mark[k] = change[k];
@@ -477,10 +506,13 @@ function changeCalendar_(me, change) {
       console.error(err);
       fail_('google', 'Google Calendar did not accept that. Try again in a minute, or do it in Google Calendar.');
     }
-    store_().setProperty('gen', String((Number(me.props.gen) || 0) + 1));
+    forgetEvents_();
     return raw ? { event: showEvents_([raw], me)[0] } : {};
   });
 }
+
+// All screens share a short-term copy of the calendar. A new mark makes them read it afresh.
+function forgetEvents_() { store_().setProperty('gen', Utilities.getUuid().slice(0, 8)); }
 
 function findEvent_(req, me) {
   var at = Number(req.at);
@@ -593,40 +625,41 @@ function settingsFor_(cfg, role) {
   };
 }
 
-function saveSettings_(req, me) {
+function saveSettings_(req) {
   var set = req.set;
   if (!set || typeof set !== 'object') fail_('bad', 'There was nothing to save.');
-  var cfg = me.cfg;
-  if (set.title !== undefined) cfg.title = clip_(set.title, 40) || cfg.title;
-  if (set.people !== undefined) {
-    cfg.people = cleanPeople_(set.people);
-    if (!cfg.people.length) fail_('bad', 'Keep at least one person.');
-  }
-  if (set.lists !== undefined) {
-    cfg.lists = cleanLists_(set.lists);
-    if (!cfg.lists.length) fail_('bad', 'Keep at least one list.');
-  }
-  if (set.place !== undefined) cfg.place = cleanPlace_(set.place);
-  if (set.night !== undefined) {
-    if (!set.night || !isClock_(set.night.from) || !isClock_(set.night.to)) fail_('bad', 'Those night hours do not work.');
-    cfg.night = { from: set.night.from, to: set.night.to };
-  }
-  if (set.words !== undefined) {
-    cfg.words = (Array.isArray(set.words) ? set.words : []).map(function (w) { return clip_(w, 30).toLowerCase(); })
-      .filter(function (w, i, all) { return w && all.indexOf(w) === i; }).slice(0, 80);
-  }
-  if (set.calendars !== undefined || set.addTo !== undefined) {
-    var known = google_(function () { return CalendarApp.getAllCalendars().map(function (c) { return c.getId(); }); });
-    if (Array.isArray(set.calendars)) cfg.calendars = known.filter(function (id) { return set.calendars.indexOf(id) >= 0; });
-    if (!cfg.calendars.length) fail_('bad', 'Keep at least one calendar.');
-    if (known.indexOf(set.addTo) >= 0) cfg.addTo = set.addTo;
-    if (cfg.calendars.indexOf(cfg.addTo) < 0) cfg.addTo = cfg.calendars[0];
-  }
-  locked_(function () {
+  return locked_(function () {
+    // Read again now that it is this one's turn, so two people changing different things both count.
+    var cfg = JSON.parse(store_().getProperty('cfg'));
+    if (set.title !== undefined) cfg.title = clip_(set.title, 40) || cfg.title;
+    if (set.people !== undefined) {
+      cfg.people = cleanPeople_(set.people);
+      if (!cfg.people.length) fail_('bad', 'Keep at least one person.');
+    }
+    if (set.lists !== undefined) {
+      cfg.lists = cleanLists_(set.lists);
+      if (!cfg.lists.length) fail_('bad', 'Keep at least one list.');
+    }
+    if (set.place !== undefined) cfg.place = cleanPlace_(set.place);
+    if (set.night !== undefined) {
+      if (!set.night || !isClock_(set.night.from) || !isClock_(set.night.to)) fail_('bad', 'Those night hours do not work.');
+      cfg.night = { from: set.night.from, to: set.night.to };
+    }
+    if (set.words !== undefined) {
+      cfg.words = (Array.isArray(set.words) ? set.words : []).map(function (w) { return clip_(w, 30).toLowerCase(); })
+        .filter(function (w, i, all) { return w && all.indexOf(w) === i; }).slice(0, 80);
+    }
+    if (set.calendars !== undefined || set.addTo !== undefined) {
+      var known = google_(function () { return CalendarApp.getAllCalendars().map(function (c) { return c.getId(); }); });
+      if (Array.isArray(set.calendars)) cfg.calendars = known.filter(function (id) { return set.calendars.indexOf(id) >= 0; });
+      if (!cfg.calendars.length) fail_('bad', 'Keep at least one calendar.');
+      if (known.indexOf(set.addTo) >= 0) cfg.addTo = set.addTo;
+      if (cfg.calendars.indexOf(cfg.addTo) < 0) cfg.addTo = cfg.calendars[0];
+    }
     save_('cfg', cfg);
-    store_().setProperty('gen', String((Number(me.props.gen) || 0) + 1));
+    forgetEvents_();
+    return { set: cfg };
   });
-  return { set: cfg };
 }
 
 function listCalendars_(req, me) {
@@ -725,8 +758,12 @@ function hash_(text) {
 }
 
 function clip_(text, max) { return typeof text === 'string' ? Array.from(text.trim()).slice(0, max).join('') : ''; }
+
+// Google keeps event notes as web text. This turns them back into what was typed.
+var CODED = { nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', amp: '&' };
 function plain_(html) {
-  return clip_(String(html || '').replace(/<br\s*\/?>|<\/p>|<\/li>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&'), 600);
+  return clip_(String(html || '').replace(/<br\s*\/?>|<\/p>|<\/li>/gi, '\n').replace(/<[^>]*>/g, '')
+    .replace(/&(?:#(\d{1,6})|(nbsp|quot|apos|lt|gt|amp));/g, function (all, number, name) { return name ? CODED[name] : String.fromCodePoint(+number); }), 600);
 }
 
 function dayOf_(date, tz) { return Utilities.formatDate(date, tz, 'yyyy-MM-dd'); }

@@ -194,6 +194,29 @@ test('who an event is for and whether walls show it can be set by hand', async (
   assert.equal(await sheet(wall).count(), 0);
 });
 
+test('tapping outside a panel closes it and touches nothing underneath', async (t) => {
+  const { page, stage } = await open(t);
+  stage.ask('todo.add', { text: 'Milk', for: ['list-groceries'] });
+  await page.evaluate(() => Fam.refresh());
+  const row = await page.locator('#todos .todo-body', { hasText: 'Milk' }).boundingBox(); // tapping this opens the to-do
+  await button(page, 'Settings').click();
+  await sheet(page).waitFor();
+  const panel = await sheet(page).boundingBox(), x = row.x + row.width - 12;
+  assert.ok(x > panel.x + panel.width); // beside the panel
+  await page.touchscreen.tap(x, row.y + row.height / 2);
+  await gone(page);
+  await page.waitForTimeout(400);
+  assert.equal(await sheet(page).count(), 0);
+  // Selecting text and letting go outside the panel must not close it.
+  await button(page, 'Add').click();
+  const name = await sheet(page).getByRole('textbox', { name: 'What is it?' }).boundingBox();
+  await page.mouse.move(name.x + 20, name.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(5, 400);
+  await page.mouse.up();
+  assert.equal(await sheet(page).isVisible(), true);
+});
+
 test('if saving fails the form stays open with everything typed', async (t) => {
   const { page, stage } = await open(t);
   await button(page, 'Add').click();

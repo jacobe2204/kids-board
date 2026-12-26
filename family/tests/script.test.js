@@ -54,11 +54,92 @@ test('the first device can claim a code once, and it works', () => {
   assert.equal(second.code, undefined);
 });
 
+test('if the first answer gets lost, asking again works until a device has really connected', () => {
+  const s = makeScript({ now: at('2026-12-28', 9), firstRun: FAMILY, calendars: [{ id: 'fam@x', name: 'Sample Family' }] });
+  const lost = s.post({ v: 1, do: 'claim', name: 'First' }).code;
+  const again = s.post({ v: 1, do: 'claim', name: 'First' });
+  assert.equal(again.ok, true);
+  const sync = (code) => s.post({ v: 1, code, do: 'sync', from: '2026-12-27', to: '2027-01-03' });
+  assert.equal(sync(lost).why, 'code'); // the lost one is no longer good
+  assert.equal(sync(again.code).ok, true);
+  assert.equal(s.post({ v: 1, do: 'claim', name: 'Late' }).why, 'claimed');
+});
+
+test('if the calendar was not allowed, the first connection says what to do', () => {
+  const s = makeScript({ now: at('2026-12-28', 9), calendars: [{ id: 'fam@x', name: 'Family', broken: true }] });
+  const r = s.post({ v: 1, do: 'claim', name: 'First' });
+  assert.equal(r.why, 'google');
+  assert.match(r.say, /checkUp/);
+});
+
+test('when two people save at once, both changes show right away', () => {
+  const { s, ask, sync } = setUp();
+  const lunch = { who: [], start: at('2026-12-30', 12), end: at('2026-12-30', 13) };
+  sync();
+  let nested = false;
+  s.locks.before = () => {
+    if (nested) return;
+    nested = true;
+    ask('event.add', Object.assign({ title: 'Theirs' }, lunch)); // lands while ours is waiting its turn
+    sync();
+  };
+  ask('event.add', Object.assign({ title: 'Ours' }, lunch));
+  s.locks.before = null;
+  assert.deepEqual(sync().events.map((e) => e.title).sort(), ['Ours', 'Theirs']);
+});
+
+test('settings and event choices saved by two people at once are both kept', () => {
+  const { s, ask, sync } = setUp([timed('d@g', 'Dinner', '2026-12-28', 18, 19)]);
+  const atOnce = (theirs, ours) => {
+    let nested = false;
+    s.locks.before = () => { if (!nested) { nested = true; ask(...theirs); } };
+    ask(...ours);
+    s.locks.before = null;
+  };
+  atOnce(['settings.save', { set: { title: 'New title' } }], ['settings.save', { set: { night: { from: '22:00', to: '07:00' } } }]);
+  atOnce(['event.mark', { id: 'd@g', hide: true }], ['event.mark', { id: 'd@g', who: ['sam'] }]);
+  const now = sync();
+  assert.deepEqual([now.set.title, now.set.night.from, now.events[0].hide, now.events[0].who], ['New title', '22:00', true, ['sam']]);
+});
+
+test('a to-do removed while someone is checking it off does not come back', () => {
+  const { s, ask } = setUp();
+  const { id } = ask('todo.add', { text: 'Milk', for: ['list-groceries'] }).todos[0];
+  const set = s.props.set;
+  let told = null;
+  s.props.set = function (k, v) { // the removal arrives at the very moment the check mark is saved
+    if (k === 't:' + id && !told) told = ask('todo.remove', { id });
+    return set.call(this, k, v);
+  };
+  ask('todo.check', { id, on: true });
+  delete s.props.set;
+  assert.equal(told.ok && s.props.has('t:' + id), false); // never "removed" and still there
+});
+
+test('multi-day changes are right however Google counts the last day', () => {
+  [false, true].forEach((endCounts) => {
+    const { ask, fam } = setUp([{ id: 'd@g', title: 'Trip', from: '2026-12-29', to: '2026-12-31' }], { endCounts });
+    const edit = (day, last) => ask('event.edit', { id: 'd@g', cal: 'fam@x', at: midnight(fam.events[0].from, TZ), title: 'Trip', allDay: true, day, last }).event;
+    let e = edit('2026-12-30', '2027-01-02');
+    assert.deepEqual([fam.events[0].from, fam.events[0].to, e.day, e.last], ['2026-12-30', '2027-01-03', '2026-12-30', '2027-01-02'], String(endCounts));
+    e = edit('2026-12-30', '2026-12-30');
+    assert.deepEqual([fam.events[0].from, fam.events[0].to, e.last], ['2026-12-30', '2026-12-31', '2026-12-30'], String(endCounts));
+  });
+});
+
+test('event notes read the way they were typed', () => {
+  const { sync } = setUp([timed('n@g', 'Dinner', '2026-12-28', 18, 19, { note: 'Bring &quot;the&quot; pie<br>Tom &amp; Al&#39;s &lt;3' })]);
+  assert.equal(sync().events[0].note, 'Bring "the" pie\nTom & Al\'s <3');
+});
+
 test('the owner can reopen the claim once from the script editor', () => {
-  const { s } = setUp();
+  const { s, sync } = setUp();
+  sync();
   assert.equal(s.post({ v: 1, do: 'claim', name: 'New' }).why, 'claimed');
   s.allowOneMoreDevice();
-  assert.equal(s.post({ v: 1, do: 'claim', name: 'New' }).ok, true);
+  const back = s.post({ v: 1, do: 'claim', name: 'New' });
+  assert.equal(back.ok, true);
+  assert.equal(sync(back.code).ok, true);
   assert.equal(s.post({ v: 1, do: 'claim', name: 'Newer' }).why, 'claimed');
 });
 

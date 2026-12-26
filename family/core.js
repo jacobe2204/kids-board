@@ -12,6 +12,14 @@
 
   /* ---- Days. A day is a key like "2026-12-28", so clock changes never shift it. ---- */
   function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  // The day it is in another time zone, such as back home while traveling.
+  function dayIn(zone, date) {
+    try {
+      var part = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date).forEach(function (p) { part[p.type] = p.value; });
+      return part.year + '-' + part.month + '-' + part.day;
+    } catch (e) { return dayKey(date); }
+  }
   function utc(key) { var p = key.split('-'); return Date.UTC(+p[0], p[1] - 1, +p[2]); }
   function addDays(key, n) { return new Date(utc(key) + n * DAY_MS).toISOString().slice(0, 10); }
   function dow(key) { return new Date(utc(key)).getUTCDay(); }
@@ -95,10 +103,11 @@
       home.items.push({ todo: t, done: st.done, late: st.late, order: i });
       if (!st.done) home.left++;
     });
+    // Checking something off never moves it, so a second tap can't land on its neighbor.
     all.forEach(function (s) {
       s.items.sort(function (a, b) {
         var x = a.todo.due || '9999', y = b.todo.due || '9999';
-        return (a.done ? 1 : 0) - (b.done ? 1 : 0) || (x < y ? -1 : x > y ? 1 : a.order - b.order);
+        return x < y ? -1 : x > y ? 1 : a.order - b.order;
       });
     });
     return all;
@@ -115,8 +124,10 @@
   function makeSetup(base, app, code) { return base + '#c=' + app + '~' + code; }
   function readSetup(text) {
     var t = String(text == null ? '' : text).trim();
-    var web = t.match(/^https:\/\/script\.google\.com\/(?:a\/(?:macros\/)?[^\/]+\/)?(?:macros\/)?s\/([A-Za-z0-9_-]{20,200})\/exec(?:[?#].*)?$/);
+    var web = t.match(/^https:\/\/script\.google\.com\/(?:a\/(?:macros\/)?[^\/]+\/)?(?:macros\/)?(?:u\/\d+\/)?s\/([A-Za-z0-9_-]{20,200})\/exec(?:[?#].*)?$/);
     if (web) return { app: web[1], code: null };
+    // Google shows the same thing without the address around it, as the "Deployment ID".
+    if (/^AKfycb[A-Za-z0-9_-]{20,190}$/.test(t)) return { app: t, code: null };
     var hash = t.indexOf('#');
     if (hash >= 0) t = t.slice(hash + 1);
     if (t.slice(0, 2) === 'c=') t = t.slice(2);
@@ -186,7 +197,7 @@
   }
 
   var api = {
-    DAY_NAMES: DAY_NAMES, dayKey: dayKey, addDays: addDays, dow: dow, weekOf: weekOf, monthGrid: monthGrid, monthWindow: monthWindow, nearWindow: nearWindow,
+    DAY_NAMES: DAY_NAMES, dayKey: dayKey, dayIn: dayIn, addDays: addDays, dow: dow, weekOf: weekOf, monthGrid: monthGrid, monthWindow: monthWindow, nearWindow: nearWindow,
     eventDays: eventDays, onDay: onDay, nextUp: nextUp, timeText: timeText, spanText: spanText, startText: startText, dateText: dateText, dayText: dayText,
     todoState: todoState, sections: sections, daysText: daysText, makeSetup: makeSetup, readSetup: readSetup,
     skyOf: skyOf, readForecast: readForecast, isNight: isNight, csv: csv

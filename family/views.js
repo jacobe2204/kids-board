@@ -2,17 +2,25 @@
 (function () {
   'use strict';
   var Fam = window.Fam, C = window.FamCore, el = Fam.el;
-  var phone = window.matchMedia('(max-width: 699px)');
+  var phone = window.matchMedia('(max-width: 699.98px), (max-height: 480px)');
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   function box(id) { return document.getElementById(id); }
-  // Replaces what is inside a box and keeps its place if someone had scrolled.
+  function each(node, css, act) { [].forEach.call(node.querySelectorAll(css), act); }
+  function nameOf(n) { return n.tagName + ' ' + (n.getAttribute('aria-label') || n.value || n.textContent); }
+  function alike(node, name) { return [].filter.call(node.querySelectorAll('button, input'), function (n) { return nameOf(n) === name; }); }
+  // Replaces what is inside a box, and keeps scrolling and the keyboard's place where they were.
   Fam.swap = function (node, kids) {
-    var inner = node.querySelector('[data-scroll]'), key = inner && inner.dataset.scroll, top = inner ? inner.scrollTop : 0;
+    var places = {}, on = document.activeElement, name = on && node.contains(on) ? nameOf(on) : '', nth = name ? alike(node, name).indexOf(on) : -1;
+    each(node, '[data-scroll]', function (n) { places[n.dataset.scroll] = [n.scrollLeft, n.scrollTop]; });
     node.textContent = '';
-    node.appendChild(el('div', { class: 'inside' }, kids));
-    var next = node.querySelector('[data-scroll]');
-    if (next && key === next.dataset.scroll) next.scrollTop = top;
+    node.appendChild(el('div', { class: 'inside', 'data-scroll': 'inside' }, kids));
+    each(node, '[data-scroll]', function (n) {
+      var was = places[n.dataset.scroll];
+      if (was) { n.scrollLeft = was[0]; n.scrollTop = was[1]; }
+    });
+    var again = nth >= 0 && alike(node, name)[nth];
+    if (again) again.focus({ preventScroll: true });
   };
 
   /* ---- People ---- */

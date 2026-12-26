@@ -69,6 +69,23 @@ test('at night a wall screen goes dark, a tap wakes it for a minute, and morning
   assert.equal(await night.isVisible(), false);
 });
 
+test('the nightly fresh start waits for the internet, then goes straight back to dark', async (t) => {
+  const { page, stage } = await open(t, 'wall');
+  await page.evaluate(() => { window.sameLoad = true; });
+  const tick = () => page.evaluate(() => { Fam.tick(); });
+  stage.world.site = false;
+  await stage.setNow(at('2026-12-29', 3, 5));
+  await tick();
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.sameLoad), true); // the same page, not an error page
+  assert.equal(await page.locator('#night').isVisible(), true);
+  stage.world.site = true;
+  await stage.setNow(at('2026-12-29', 3, 20));
+  await Promise.all([page.waitForNavigation(), tick()]);
+  await page.locator('#night').waitFor({ timeout: 2000 });
+  assert.equal(await page.evaluate(() => window.sameLoad), undefined);
+});
+
 test('phones and computers never go dark at night', async (t) => {
   const { page, stage } = await open(t, 'family');
   await stage.setNow(at('2026-12-28', 23, 0));
