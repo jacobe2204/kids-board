@@ -55,6 +55,21 @@ test('when the weather service is down the rest still works', async (t) => {
   assert.deepEqual(page.problems, []);
 });
 
+test('while the weather is on its way it says so and nothing jumps around', async (t) => {
+  const stage = await openStage({ events: EVENTS() });
+  t.after(() => stage.close());
+  stage.world.weather = 'slow';
+  const url = stage.link('family');
+  for (const name of Object.keys(SIZES)) {
+    const page = await stage.page({ url, width: SIZES[name][0], height: SIZES[name][1], init: () => Object.defineProperty(navigator, 'standalone', { value: true }) });
+    await page.locator('#cal .ev').first().waitFor();
+    assert.match(await page.locator('#sky').innerText(), /Getting the weather/, name);
+    const gear = await page.getByRole('button', { name: 'Settings' }).boundingBox();
+    assert.ok(gear.x + gear.width > SIZES[name][0] - 40, name + ': settings button at the right edge');
+    await page.close();
+  }
+});
+
 test('the week starts today and puts every event on its day', async (t) => {
   const { page } = await open(t);
   const days = await page.locator('#cal .col').evaluateAll((all) => all.map((c) => c.dataset.day));

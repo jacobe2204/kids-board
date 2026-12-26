@@ -91,6 +91,16 @@ test('if the script cannot be reached during setup, it says what to check', asyn
   await page.getByRole('heading', { name: 'Who uses this device?' }).waitFor();
 });
 
+test('a setup link pasted over the address of a page that is already open works too', async (t) => {
+  const stage = await openStage();
+  t.after(() => stage.close());
+  const page = await stage.page();
+  await page.getByRole('textbox', { name: 'Family code' }).waitFor();
+  await page.evaluate((link) => { location.href = link; }, stage.link('family'));
+  await page.getByRole('heading', { name: 'Save it like an app' }).waitFor();
+  assert.deepEqual(page.problems, []);
+});
+
 test('when answers get lost during setup, pressing Connect again still works', async (t) => {
   const stage = await openStage({ unclaimed: true });
   t.after(() => stage.close());

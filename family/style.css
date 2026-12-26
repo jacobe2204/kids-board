@@ -382,6 +382,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 }
 @media (min-width: 700px) and (min-height: 480.02px) {
   .sky .inside { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .gear { grid-column: -2 / -1; }
 }
 @media (min-width: 700px) and (min-height: 480.02px) and (orientation: portrait) {
   .sky .inside { grid-template-columns: auto minmax(0, 1fr) auto; }

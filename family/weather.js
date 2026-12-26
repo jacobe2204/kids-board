@@ -88,8 +88,8 @@
         kids.push(el('ol', { class: 'hours', 'aria-label': 'Coming hours', 'data-scroll': 'hours' }, sky.hours.slice(1, 13).map(function (h) {
           return el('li', null, el('span', { class: 'hr', text: hourText(h.hour) }), picture(C.skyOf(h.code, h.isDay).icon), el('b', { text: h.temp + '°' }), el('span', { class: 'wet', text: h.rain >= 20 ? h.rain + '%' : '' }));
         })));
-      } else if (!place || failed) {
-        kids.push(el('p', { class: 'facts', text: place ? "The weather isn't loading. It will keep trying." : 'Choose a town in Settings to see the weather.' }));
+      } else {
+        kids.push(el('p', { class: 'facts', text: !place ? 'Choose a town in Settings to see the weather.' : failed ? "The weather isn't loading. It will keep trying." : 'Getting the weather' }));
       }
       kids.push(corner);
       box.className = 'sky tone-' + (s ? s.tone : 'sun');

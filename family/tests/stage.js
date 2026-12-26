@@ -98,6 +98,7 @@ async function openStage(options) {
         return setTimeout(() => send(302, Object.assign({ location: 'https://script.googleusercontent.com/macros/echo?user_content_key=' + id }, open), ''), world.delay);
       }
       if (host === 'script.googleusercontent.com') return send(200, Object.assign({ 'content-type': 'application/json; charset=utf-8' }, open), answers.get(url.searchParams.get('user_content_key')));
+      if (host === 'api.open-meteo.com' && world.weather === 'slow') return; // no answer yet
       if (host === 'api.open-meteo.com') return world.weather ? send(200, Object.assign({ 'content-type': 'application/json' }, open), JSON.stringify(forecast(world.now))) : send(500, open, '{"error":true}');
       if (host === 'geocoding-api.open-meteo.com') return send(200, Object.assign({ 'content-type': 'application/json' }, open), JSON.stringify({ results: [{ name: 'Exampleville', admin1: 'Kansas', country_code: 'US', latitude: 38.5, longitude: -98.1 }, { name: 'Exampleville', admin1: 'Ohio', country_code: 'US', latitude: 40.1, longitude: -82.9 }] }));
       return send(404, {}, '');

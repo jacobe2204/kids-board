@@ -398,5 +398,8 @@
       askForCode(err.message);
     });
   }
+  // Pasting a link over the address of an open page changes only the part after the "#", and
+  // browsers don't load the page again for that.
+  window.addEventListener('hashchange', function () { if (location.hash) location.reload(); });
   begin();
 })();
