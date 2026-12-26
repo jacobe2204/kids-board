@@ -134,6 +134,7 @@
 
   /* ---- Running ---- */
   var PARTS = ['sky', 'people', 'today', 'todos', 'cal'];
+  var demo = false;
   var info = null;            // the last answer from the script
   var far = null;             // events from a month someone paged to
   var changes = 0, saving = 0; // so an older answer never undoes something just changed here
@@ -210,7 +211,7 @@
   }
 
   function start() {
-    if (!standalone) cleanAddress();
+    if (!standalone && !demo) cleanAddress();
     at.day = at.today = deviceDay();
     var saved = link.saved();
     if (saved) lastOk = saved.at || 0;
@@ -349,7 +350,17 @@
 
   // A setup link in the address wins, unless this device already used that same link.
   function begin() {
-    var hash = location.hash, setup = C.readSetup(hash), have = link.state();
+    var hash = location.hash;
+    if (hash === '#demo' || hash === '#demo-wall') {
+      demo = true;
+      return Fam.loadOnce('demo.js').then(function () {
+        Fam.demo(hash === '#demo' ? 'family' : 'wall');
+        at.view = 'week';
+        document.body.appendChild(el('p', { class: 'demo-note', text: 'Demo with a made-up family' }));
+        start();
+      });
+    }
+    var setup = C.readSetup(hash), have = link.state();
     if (!setup || !setup.code) return have ? start() : askForCode('');
     if (have && link.used() === setup.code.split('.')[0]) return start();
     if (have && have.code === setup.code) return showSaveTip();

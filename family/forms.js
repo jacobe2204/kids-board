@@ -292,7 +292,11 @@
         el('p', { class: 'hint' }, 'Weather by ', el('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener noreferrer', text: 'Open-Meteo.com' }), '. Version ' + document.documentElement.getAttribute('data-version') + '.')
       ]);
     }
-    function loading(title) { s.show(title, el('p', { class: 'soft', text: 'One moment' }), menu); }
+    // Shows a page once its answer is in, unless someone has moved on by then.
+    function fetched(title, action, show) {
+      var page = s.show(title, el('p', { class: 'soft', text: 'One moment' }), menu);
+      return Fam.link.call(action).then(function (r) { if (s.page() === page) show(r); }).catch(function (err) { if (s.page() === page) failed(title)(err); });
+    }
     function failed(title) { return function (err) { s.show(title, el('p', { class: 'note-bad', role: 'alert', text: err.message }), menu); }; }
 
     function thisDevice() {
@@ -350,8 +354,7 @@
     }
 
     function calendars() {
-      loading('Calendars');
-      Fam.link.call('calendars').then(function (r) {
+      fetched('Calendars', 'calendars', function (r) {
         var show = picks('checkbox', 'Show events from', r.calendars.map(function (c) { return { id: c.id, name: c.name, on: c.on }; }));
         var main = picks('radio', 'Put new events in', r.calendars.map(function (c) { return { id: c.id, name: c.name, on: c.main }; }));
         s.show('Calendars', form([show.node, main.node], 'Save', function () {
@@ -359,7 +362,7 @@
           if (show.values().indexOf(main.value()) < 0) return wrong('New events need to go in a calendar that is shown.');
           return saveSettings({ calendars: show.values(), addTo: main.value() }).then(menu);
         }), menu);
-      }).catch(failed('Calendars'));
+      });
     }
 
     function words() {
@@ -395,8 +398,7 @@
     }
 
     function devices() {
-      loading('Devices');
-      return Fam.link.call('devices').then(function (r) {
+      return fetched('Devices', 'devices', function (r) {
         s.show('Devices', [
           el('ul', { class: 'devices' }, r.devices.map(function (d) {
             return el('li', null, el('p', null, el('b', { text: d.name }), el('span', { class: 'soft', text: (d.role === 'wall' ? 'Wall screen' : 'Phone or computer') + (d.me ? ', this one' : d.seen ? ', last used ' + C.dayText(d.seen, deviceDay()).toLowerCase().replace(/^(\w{3}), (\w)/, function (a, w, m) { return cap(w) + ', ' + m.toUpperCase(); }) : ', not used yet') })),
@@ -406,7 +408,7 @@
           })),
           el('div', { class: 'row end' }, el('button', { type: 'button', class: 'btn main', text: 'Add a device', onclick: newDevice }))
         ], menu);
-      }).catch(failed('Devices'));
+      });
     }
     function newDevice() {
       var name = field('Name for the device', 'text', '', { maxlength: 40, 'data-first': true, placeholder: 'Kitchen iPad' });
@@ -419,7 +421,9 @@
     }
     function showCode(name, link) {
       var copied = el('span', { class: 'soft', role: 'status' });
+      var page = s.page();
       return loadOnce('qr.js').then(function () {
+        if (s.page() !== page) return;
         var qr = window.qrcode(0, 'L'), path = '';
         qr.addData(link);
         qr.make();

@@ -82,7 +82,7 @@
     var body = el('div', { class: 'sheet-body' });
     var box = el('dialog', { class: 'sheet', 'aria-labelledby': 'sheet-title' },
       el('header', { class: 'sheet-head' }, back, head, el('button', { type: 'button', class: 'round', 'aria-label': 'Close', onclick: function () { close(); } }, Fam.icon('close'))), body);
-    var goBack = null;
+    var goBack = null, page = 0;
     function close() {
       if (box.open && box.close) box.close();
       box.remove();
@@ -93,6 +93,7 @@
     document.body.appendChild(box);
     if (box.showModal) box.showModal(); else box.setAttribute('open', '');
     return {
+      // Returns a number for the page shown, so a slow answer can check that it is still wanted.
       show: function (title, kids, onback) {
         head.textContent = title;
         goBack = onback || null;
@@ -101,7 +102,9 @@
         body.appendChild(el('div', null, kids));
         body.scrollTop = 0;
         (body.querySelector('[data-first]') || head).focus();
+        return ++page;
       },
+      page: function () { return page; },
       close: close
     };
   };

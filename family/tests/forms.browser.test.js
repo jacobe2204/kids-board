@@ -313,6 +313,18 @@ test('to-dos can be downloaded as a file a spreadsheet can open', async (t) => {
     'To-do,For,Due,Repeats,Done on,Done by,Added by,Added on\r\n"Milk, eggs",Groceries,2026-12-29,,2026-12-28,Test bench,Test bench,2026-12-28\r\nFeed the cat,Sam,,Every day,,,Test bench,2026-12-28\r\n');
 });
 
+test('going back before a settings page has loaded stays back', async (t) => {
+  const { page, stage } = await open(t);
+  stage.world.delay = 500;
+  for (const name of ['Devices', 'Calendars']) {
+    const s = await settings(page, name);
+    await button(s, 'Back').click();
+    await page.waitForTimeout(900);
+    assert.equal(await s.getByRole('heading').innerText(), 'Settings', name);
+    await button(s, 'Close').click();
+  }
+});
+
 test('this device can be renamed and switched to dark', async (t) => {
   const { page, stage } = await open(t);
   const s = await settings(page, 'This device');
