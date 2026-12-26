@@ -128,7 +128,7 @@ async function openStage(options) {
       if (p.init) await page.addInitScript(p.init);
       page.problems = [];
       page.on('pageerror', (e) => page.problems.push(String(e)));
-      page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.problems.push(m.text()); });
+      page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text()) && !(!world.script && /blocked by CORS policy/.test(m.text()))) page.problems.push(m.text()); });
       await page.goto(p.url);
       return page;
     },

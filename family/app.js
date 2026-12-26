@@ -137,7 +137,9 @@
   var info = null;            // the last answer from the script
   var far = null;             // events from a month someone paged to
   var changes = 0, saving = 0; // so an older answer never undoes something just changed here
-  var at = { view: link.prefs().view || 'week', day: '', only: '' };
+  var at = { view: link.prefs().view || 'week', day: '', today: '', only: '' };
+  var lastOk = 0, asked = 0, turns = 0, missed = false; // when the script last answered, and was last asked
+  var touched = Date.now(), wokeAt = 0, drawnAt = '', loadedAt = Date.now(), versionAt = Date.now();
 
   function deviceDay() { return C.dayKey(new Date()); }
   // To-dos follow the family's own day, even on a phone that is away in another time zone.
@@ -189,13 +191,13 @@
   };
 
   // The days on screen, if they are not among the ones already here.
-  function outOfReach() {
-    var m = C.monthWindow(at.day), w = at.view === 'month' ? m : { from: at.day, to: C.addDays(at.day, at.view === 'week' ? 7 : 1) };
+  function outOfReach(again) {
+    var m = C.monthWindow(at.day), w = at.view === 'month' ? m : { from: at.day, to: C.addDays(at.day, at.view === 'week' ? 8 : 1) };
     var inside = function (r) { return r && r.from <= w.from && r.to >= w.to; };
-    return inside(info) || inside(far) ? null : { from: m.from, to: w.to > m.to ? w.to : m.to };
+    return inside(info) || (!again && inside(far)) ? null : { from: m.from, to: w.to > m.to ? w.to : m.to };
   }
-  function loadFar() {
-    var want = outOfReach();
+  function loadFar(again) {
+    var want = outOfReach(again);
     if (!want) return Promise.resolve();
     return link.call('sync', want).then(function (r) {
       if (!r.events) return;
@@ -203,14 +205,16 @@
       Fam.redraw();
     }).catch(function (err) {
       if (err.why === 'code') return lockOut(GONE);
-      Fam.say(err.message);
+      if (!again) Fam.say(err.message);
     });
   }
 
   function start() {
     if (!standalone) cleanAddress();
-    at.day = deviceDay();
-    take(link.saved());
+    at.day = at.today = deviceDay();
+    var saved = link.saved();
+    if (saved) lastOk = saved.at || 0;
+    take(saved);
     mode(info && info.role === 'wall' ? 'is-wall' : 'is-family');
     Fam.redraw();
     Fam.refresh();
@@ -228,25 +232,98 @@
     link.forget();
     info = far = null;
     Fam.weather.stop();
+    document.getElementById('night').hidden = document.getElementById('stale').hidden = true;
+    [].forEach.call(document.querySelectorAll('dialog'), function (d) { d.remove(); });
     PARTS.forEach(function (id) { document.getElementById(id).textContent = ''; });
     cleanAddress();
     askForCode(message);
   }
 
   Fam.refresh = function () {
-    var before = changes, want = C.nearWindow(deviceDay());
+    var before = changes, turn = ++turns, want = C.nearWindow(deviceDay());
+    asked = Date.now();
     return link.call('sync', want).then(function (fresh) {
-      if (before !== changes || saving) return; // Something was changed here meanwhile. The next refresh will have it.
+      lastOk = Date.now();
+      missed = false;
+      // An answer that is older than something changed here, or than a newer request, is out of date.
+      if (before !== changes || saving || turn !== turns) return showStale();
       fresh.from = want.from;
       fresh.to = want.to;
+      var was = JSON.stringify([info && info.todos, info && info.events, info && info.set]);
       take(fresh);
       link.keep(info);
       mode(info.role === 'wall' ? 'is-wall' : 'is-family');
-      Fam.redraw();
+      if (was !== JSON.stringify([info.todos, info.events, info.set])) Fam.redraw();
+      showStale();
+      return loadFar(true);
     }).catch(function (err) {
-      if (err.why === 'code') lockOut(GONE);
+      if (err.why === 'code') return lockOut(GONE);
+      missed = true;
+      showStale();
     });
   };
+
+  // After a few minutes without an answer, say so instead of quietly showing old plans.
+  function showStale() {
+    var old = missed && lastOk && Date.now() - lastOk > 5 * 60000, note = document.getElementById('stale');
+    note.hidden = !old;
+    if (old) note.textContent = 'Not updating. Last updated ' + (C.dayKey(new Date(lastOk)) === deviceDay() ? '' : C.dayText(C.dayKey(new Date(lastOk)), deviceDay()) + ' at ') + C.timeText(lastOk) + '. Check the Wi-Fi.';
+  }
+
+  /* ---- The heartbeat: clock, new day, fresh info, night, and finding the way back ---- */
+  function wall() { return info && info.role === 'wall'; }
+  function idle() { return Date.now() - touched; }
+  function drawNight() {
+    var d = new Date(), box = document.getElementById('night');
+    var dark = wall() && C.isNight(d.getHours() * 60 + d.getMinutes(), info.set.night.from, info.set.night.to) && Date.now() - Math.max(wokeAt, touched) > 60000;
+    box.hidden = !dark;
+    if (dark) box.firstElementChild.textContent = C.timeText(d.getTime()).replace(/^(\d+) /, '$1:00 ');
+  }
+  document.getElementById('night').addEventListener('click', function () {
+    wokeAt = Date.now();
+    drawNight();
+  });
+
+  Fam.tick = function () {
+    if (!info || document.hidden) return;
+    var today = deviceDay();
+    if (at.today !== today && at.day === at.today) at.day = today; // a new day has begun
+    at.today = today;
+    if (wall() && idle() > 4 * 60000 && !Fam.busy()) { at.day = today; at.only = ''; }
+    if (outOfReach()) loadFar(true);
+    drawNight();
+    var look = [new Date().getHours(), new Date().getMinutes(), at.day, at.only].join();
+    if (look !== drawnAt && idle() > 3000) { // never swap a button out from under a finger
+      drawnAt = look;
+      Fam.redraw();
+    }
+    showStale();
+    if (Date.now() - asked >= 60000) Fam.refresh();
+    if (Date.now() - versionAt > 3600000) Fam.checkVersion();
+    if (wall() && new Date().getHours() === 3 && Date.now() - loadedAt > 2 * 3600000 && idle() > 180000) location.reload();
+  };
+
+  // When a new version is published, an unused screen reloads itself. It tries once per version.
+  Fam.checkVersion = function () {
+    versionAt = Date.now();
+    return fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var mine = document.documentElement.getAttribute('data-version');
+      if (!j.version || j.version === mine || link.prefs().tried === j.version) return;
+      if (Fam.busy() || idle() < 180000) { versionAt -= 3300000; return; } // look again in five minutes
+      link.prefs({ tried: j.version });
+      location.reload();
+    }).catch(function () { /* offline, or not there: try again next hour */ });
+  };
+
+  ['pointerdown', 'keydown'].forEach(function (name) { document.addEventListener(name, function () { touched = Date.now(); }, true); });
+  function wake() {
+    if (document.hidden || !info) return;
+    if (Date.now() - asked >= 20000) Fam.refresh();
+    Fam.tick();
+  }
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('online', wake);
+  setInterval(function () { Fam.tick(); }, 10000);
 
   /* ---- Checking something off shows at once. If saving fails, it goes back. ---- */
   function patch(id, fields) {

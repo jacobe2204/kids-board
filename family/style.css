@@ -383,6 +383,30 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .hours { order: 5; }
 }
 
+/* Wall screens are read from across the room */
+@media (min-width: 700px) {
+  .is-wall .clock { font-size: 3.375rem; }
+  .is-wall .temp { font-size: 4.125rem; }
+  .is-wall .words { font-size: 1.3125rem; }
+  .is-wall .day-name b { font-size: 1.875rem; }
+  .is-wall .todo-text { font-size: 1.25rem; }
+  .is-wall .todo-note { font-size: 1.0625rem; }
+  .is-wall .tick .mag { width: 32px; height: 32px; }
+  .is-wall .who { font-size: 1.25rem; }
+  .is-wall .rest .who { font-size: 1.0625rem; }
+  .is-wall .board.week .ev-title { font-size: 1.0625rem; }
+}
+@media (min-width: 1200px) {
+  .is-wall .board .ev-title { font-size: 1.25rem; }
+  .is-wall .board .ev-time { font-size: 1.0625rem; }
+}
+
+/* Wall screens at night, and the note when info is old */
+.night { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: #000; color: #3a4452; cursor: default; }
+.night span { font-size: min(22vw, 11rem); font-weight: 500; line-height: 1; }
+.stale { position: fixed; left: 14px; bottom: 14px; z-index: 15; max-width: calc(100vw - 28px); padding: 9px 16px; border-radius: 20px; background: #8a5200; color: #fff; font-weight: 500; }
+@media (max-width: 699px) { .stale { bottom: calc(80px + env(safe-area-inset-bottom)); } }
+
 /* Short messages, and the line that shows a broken script */
 .say { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 50; max-width: min(34rem, calc(100vw - 32px)); padding: 12px 20px; border-radius: 24px; background: var(--ink); color: var(--ground); font-weight: 500; transform: translate(-50%, 200%); visibility: hidden; transition: transform .25s, visibility .25s; }
 .say.on { transform: translate(-50%, 0); visibility: visible; }
