@@ -1,6 +1,6 @@
 {
-  "updated": "Mon Dec 28, 3:40 PM",
-  "updatedKey": "2026-12-28",
+  "updated": "Tue Dec 29, 5:34 AM",
+  "updatedKey": "2026-12-29",
   "forecast": [
     {
       "date": "2026-12-28",
@@ -23,10 +23,6 @@
   ],
   "lunch": {},
   "facts": {
-    "2026-12-27": {
-      "title": "Sea otters hold hands while they sleep",
-      "text": "Sea otters sometimes hold paws while they nap on the water. It keeps them from floating away from each other!"
-    },
     "2026-12-28": {
       "title": "Honeybees hug together to stay warm",
       "text": "In winter, honeybees squeeze into a big ball inside their hive. They shiver their wing muscles to make heat and keep each other cozy!"
@@ -38,13 +34,13 @@
     "2026-12-30": {
       "title": "Octopuses have three hearts",
       "text": "An octopus has three hearts and blue blood! Two hearts pump blood to its gills, and one pumps it to the rest of its body."
+    },
+    "2026-12-31": {
+      "title": "Polar bears have black skin under fur",
+      "text": "A polar bear's fur looks white, but the skin underneath is black! Dark skin helps soak up warmth from the sun."
     }
   },
   "space": {
-    "2026-12-27": {
-      "title": "Jupiter has a storm bigger than Earth",
-      "text": "Jupiter's Great Red Spot is a giant swirling storm. It is wider than our whole planet and has been spinning for over 150 years!"
-    },
     "2026-12-28": {
       "title": "Earth is closest to the Sun in January",
       "text": "Surprise! Earth gets closest to the Sun in early January. Our winter is cold because Earth's tilt makes sunlight hit us at a slant."
@@ -56,6 +52,10 @@
     "2026-12-30": {
       "title": "The new year starts with shooting stars",
       "text": "The Quadrantid meteor shower peaks around January 3 and 4. On a clear, dark night, you might spot shooting stars before dawn!"
+    },
+    "2026-12-31": {
+      "title": "Earth finishes another trip around the Sun",
+      "text": "A year is how long Earth takes to circle the Sun once. On New Year's Day, we start a brand-new lap!"
     }
   }
 }
