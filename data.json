@@ -1,32 +1,28 @@
 {
-  "updated": "Wed Dec 30, 3:34 PM",
-  "updatedKey": "2026-12-30",
+  "updated": "Thu Dec 31, 5:34 AM",
+  "updatedKey": "2026-12-31",
   "forecast": [
     {
-      "date": "2026-12-30",
-      "high": 55,
-      "low": 39,
-      "rain": 5,
+      "date": "2026-12-31",
+      "high": 61,
+      "low": 46,
+      "rain": 0,
       "type": "rain",
       "cond": "clear",
-      "gust": 26
+      "gust": 25
     },
     {
-      "date": "2026-12-31",
-      "high": 59,
-      "low": 41,
-      "rain": 11,
+      "date": "2027-01-01",
+      "high": 68,
+      "low": 48,
+      "rain": 0,
       "type": "rain",
-      "cond": "clear",
-      "gust": 26
+      "cond": "partly_cloudy",
+      "gust": 10
     }
   ],
   "lunch": {},
   "facts": {
-    "2026-12-29": {
-      "title": "Snow is really clear, not white",
-      "text": "Snowflakes are made of clear ice. They look white because sunlight bounces around all their tiny edges and sides!"
-    },
     "2026-12-30": {
       "title": "Octopuses have three hearts",
       "text": "An octopus has three hearts and blue blood! Two hearts pump blood to its gills, and one pumps it to the rest of its body."
@@ -38,13 +34,13 @@
     "2027-01-01": {
       "title": "Hummingbirds can fly backward",
       "text": "Hummingbirds can fly backward and even hover in one spot. Their wings flap so fast that they make a humming sound!"
+    },
+    "2027-01-02": {
+      "title": "Sea stars can regrow lost arms",
+      "text": "If a sea star loses an arm, it can slowly grow a brand-new one! Some sea stars have five arms, and some have even more."
     }
   },
   "space": {
-    "2026-12-29": {
-      "title": "A day on Venus lasts longer than a year",
-      "text": "Venus spins so slowly that one day there lasts longer than its whole trip around the Sun!"
-    },
     "2026-12-30": {
       "title": "The new year starts with shooting stars",
       "text": "The Quadrantid meteor shower peaks around January 3 and 4. On a clear, dark night, you might spot shooting stars before dawn!"
@@ -56,6 +52,10 @@
     "2027-01-01": {
       "title": "Mars is red because of rust",
       "text": "Mars looks red because its dusty ground has lots of rusty iron in it. That's why people call it the Red Planet!"
+    },
+    "2027-01-02": {
+      "title": "Neptune has the fastest winds of all",
+      "text": "Neptune is a cold, blue planet far from the Sun. Its winds blow much faster than a race car can drive!"
     }
   }
 }
